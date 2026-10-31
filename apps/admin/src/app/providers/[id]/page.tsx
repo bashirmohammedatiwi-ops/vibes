@@ -54,6 +54,7 @@ type ProviderDetail = {
   stats: {
     revenue: number | string;
     confirmedBookings: number;
+    platformFundedLoyalty?: number | string;
     bookingsByStatus: Array<{ status: string; count: number }>;
   };
   coverage?: {
@@ -73,6 +74,7 @@ type ProviderDetail = {
     guestPhone?: string | null;
     startDate: string;
     totalPrice: number | string;
+    loyaltyDiscount?: number | string;
     property?: { name: string };
     user?: { name?: string | null; phone: string };
   }>;
@@ -195,6 +197,9 @@ export default function ProviderDetailPage() {
           { label: "الأماكن", value: provider._count?.properties ?? properties.length, icon: <IconBuilding className="h-5 w-5" /> },
           { label: "حجوزات مؤكدة", value: stats.confirmedBookings, icon: <IconCalendar className="h-5 w-5" /> },
           { label: "إيرادات", value: formatMoney(stats.revenue), icon: <IconWallet className="h-5 w-5" /> },
+          ...(Number(stats.platformFundedLoyalty) > 0
+            ? [{ label: "خصم ولاء تتحمله المنصة", value: formatMoney(stats.platformFundedLoyalty ?? 0), icon: <IconWallet className="h-5 w-5" /> }]
+            : []),
           { label: "قيد الانتظار", value: pendingBookings, accent: pendingBookings > 0, icon: <IconUsers className="h-5 w-5" /> },
         ]}
       />
@@ -280,7 +285,7 @@ export default function ProviderDetailPage() {
                     </Badge>
                   ),
                 },
-                { key: "price", header: "المبلغ", cell: (b) => formatMoney(b.totalPrice) },
+                { key: "price", header: "المبلغ", cell: (b) => formatMoney(Number(b.totalPrice) + Number(b.loyaltyDiscount ?? 0)) },
               ]}
               rows={recentBookings}
               rowKey={(b) => b.id}

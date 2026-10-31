@@ -589,7 +589,7 @@ class _ProviderCalendarScreenState
                                                       '{amount} د.ع'.trArgs({
                                                         'amount':
                                                             PriceText.format(
-                                                              b.totalPrice,
+                                                              b.ownerAmount,
                                                             ),
                                                       }),
                                                       style: TextStyle(

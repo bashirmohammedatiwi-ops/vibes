@@ -512,6 +512,7 @@ class Booking {
     this.status = BookingStatus.pending,
     this.totalPrice = 0,
     this.discountAmount = 0,
+    this.loyaltyDiscount = 0,
     this.notes,
     this.payment,
     this.canReview = false,
@@ -539,6 +540,7 @@ class Booking {
   final BookingStatus status;
   final num totalPrice;
   final num discountAmount;
+  final num loyaltyDiscount;
   final String? notes;
   final PaymentInfo? payment;
   final bool canReview;
@@ -598,6 +600,7 @@ class Booking {
       status: _status(_str(j['status'], 'PENDING')),
       totalPrice: _num(j['totalPrice']),
       discountAmount: _num(j['discountAmount']),
+      loyaltyDiscount: _num(j['loyaltyDiscount']),
       notes: j['notes'] as String?,
       payment: j['payment'] is Map<String, dynamic>
           ? PaymentInfo.fromJson(j['payment'] as Map<String, dynamic>)
@@ -634,6 +637,9 @@ class Booking {
       guestPhone: j['guestPhone'] as String?,
     );
   }
+
+  /// مستحق المالك: خصم الولاء تتحمله المنصة فلا ينقص من مبلغه.
+  num get ownerAmount => totalPrice + loyaltyDiscount;
 
   String get statusLabelAr => switch (status) {
     BookingStatus.pending => 'بانتظار التأكيد'.tr,

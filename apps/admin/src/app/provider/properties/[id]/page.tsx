@@ -171,7 +171,7 @@ export default function ProviderPropertyPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold">{booking.user?.name ?? booking.user?.phone}</span>
                     <span className="text-muted">{formatDayAr(booking.startDate)}</span>
-                    <span className="font-bold">{formatMoney(booking.totalPrice)}</span>
+                    <span className="font-bold">{formatMoney(Number(booking.totalPrice) + Number(booking.loyaltyDiscount ?? 0))}</span>
                   </div>
                 </div>
               ))}

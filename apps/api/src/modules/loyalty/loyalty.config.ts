@@ -72,3 +72,20 @@ export function loyaltyDiscount(total: number, program: Pick<LoyaltyProgramConfi
   const discount = Math.round((total * program.percent) / 100);
   return program.maxDiscount > 0 ? Math.min(discount, program.maxDiscount) : discount;
 }
+
+type DecimalLike = number | string | { toString(): string } | null | undefined;
+
+/**
+ * خصم الولاء تتحمله المنصة: الزبون يدفع totalPrice والمالك يستحق السعر قبل الخصم.
+ * يعمل أيضاً مع _sum في تجميعات Prisma.
+ */
+export function ownerAmount(row: { totalPrice?: DecimalLike; loyaltyDiscount?: DecimalLike }) {
+  return Number(row.totalPrice ?? 0) + Number(row.loyaltyDiscount ?? 0);
+}
+
+/** عند تغيير موعد حجز بخصم ولاء يبقى الخصم بنفس نسبته من السعر الجديد. */
+export function rescaleLoyaltyDiscount(newBase: number, booking: { totalPrice: DecimalLike; loyaltyDiscount: DecimalLike }) {
+  const discount = Number(booking.loyaltyDiscount ?? 0);
+  if (discount <= 0) return 0;
+  return Math.round((newBase * discount) / ownerAmount(booking));
+}

@@ -14,6 +14,7 @@ import {
   AdminCreateBookingDto,
   AdminRescheduleBookingDto,
 } from './dto/admin-common.dto';
+import { rescaleLoyaltyDiscount } from '../loyalty/loyalty.config';
 
 const bookingInclude = {
   user: { select: { id: true, name: true, phone: true } },
@@ -250,7 +251,9 @@ export class AdminBookingsService {
         where: { propertyId: booking.propertyId, date: { gte: start, lt: end } },
       }),
     ]);
-    const totalPrice = calculateBookingTotal(property, rules, start, end, slots, shift);
+    const baseTotal = calculateBookingTotal(property, rules, start, end, slots, shift);
+    const loyaltyDiscount = rescaleLoyaltyDiscount(baseTotal, booking);
+    const totalPrice = baseTotal - loyaltyDiscount;
 
     const updated = await this.prisma.booking.update({
       where: { id },
@@ -259,6 +262,7 @@ export class AdminBookingsService {
         endDate: end,
         shift,
         totalPrice,
+        ...(loyaltyDiscount > 0 ? { loyaltyDiscount, discountAmount: loyaltyDiscount } : {}),
         notes: dto.adminNote ? [booking.notes, dto.adminNote].filter(Boolean).join('\n') : booking.notes,
         payment: { update: { amount: totalPrice } },
       },

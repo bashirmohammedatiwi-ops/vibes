@@ -285,6 +285,7 @@ export type Booking = {
   guestPhone?: string | null;
   totalPrice: number | string;
   discountAmount?: number | string;
+  loyaltyDiscount?: number | string;
   couponId?: string | null;
   startDate: string;
   endDate: string;

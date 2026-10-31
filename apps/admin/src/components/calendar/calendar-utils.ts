@@ -44,6 +44,7 @@ export function bookingStatusVariant(status: string): "success" | "warning" | "d
 export type CalendarBooking = {
   id: string;
   totalPrice?: number | string;
+  loyaltyDiscount?: number | string;
   startDate: string;
   endDate: string;
   shift?: string;

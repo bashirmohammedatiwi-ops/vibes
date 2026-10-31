@@ -227,10 +227,26 @@ class ProviderBookingDetailScreen extends ConsumerWidget {
                           _DetailRow(
                             label: 'المبلغ'.tr,
                             value: '{amount} د.ع'.trArgs({
-                              'amount': PriceText.format(booking.totalPrice),
+                              'amount': PriceText.format(booking.ownerAmount),
                             }),
                             valueBold: true,
                           ),
+                          if (booking.loyaltyDiscount > 0) ...[
+                            _DetailRow(
+                              label: 'خصم الولاء على المنصة'.tr,
+                              value: '{amount} د.ع'.trArgs({
+                                'amount': PriceText.format(
+                                  booking.loyaltyDiscount,
+                                ),
+                              }),
+                            ),
+                            _DetailRow(
+                              label: 'يدفع الزبون'.tr,
+                              value: '{amount} د.ع'.trArgs({
+                                'amount': PriceText.format(booking.totalPrice),
+                              }),
+                            ),
+                          ],
                           if (booking.guests > 0)
                             _DetailRow(
                               label: 'الضيوف'.tr,

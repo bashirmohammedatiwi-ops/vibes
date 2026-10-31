@@ -1214,10 +1214,10 @@ class _UpcomingTile extends StatelessWidget {
                     },
                     compact: true,
                   ),
-                  if (booking.totalPrice > 0) ...[
+                  if (booking.ownerAmount > 0) ...[
                     const SizedBox(height: 6),
                     Text(
-                      formatIqdShort(booking.totalPrice),
+                      formatIqdShort(booking.ownerAmount),
                       style: TextStyle(
                         fontFamily: 'Montserrat',
                         fontSize: 13,
@@ -1794,7 +1794,7 @@ class _ProviderBookingCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          formatIqdShort(b.totalPrice),
+                          formatIqdShort(b.ownerAmount),
                           style: TextStyle(
                             fontFamily: 'Montserrat',
                             fontSize: 15,

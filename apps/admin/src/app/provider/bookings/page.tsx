@@ -91,12 +91,17 @@ export default function ProviderBookingsPage() {
                   <Badge variant={booking.status === "CONFIRMED" ? "success" : booking.status === "CANCELLED" ? "muted" : booking.status === "COMPLETED" ? "default" : "warning"}>
                     {BOOKING_STATUS_LABELS[booking.status] ?? booking.status}
                   </Badge>
-                  {Number(booking.discountAmount) > 0 && <Badge variant="success">خصم {formatMoney(booking.discountAmount ?? 0)}</Badge>}
+                  {Number(booking.loyaltyDiscount) > 0 ? (
+                    <Badge variant="success">خصم ولاء {formatMoney(booking.loyaltyDiscount ?? 0)} على المنصة</Badge>
+                  ) : Number(booking.discountAmount) > 0 ? (
+                    <Badge variant="success">خصم {formatMoney(booking.discountAmount ?? 0)}</Badge>
+                  ) : null}
                 </div>
                 <p className="mt-1 text-xs text-muted">
                   {booking.property?.name} · {formatDayAr(booking.startDate)} → {formatDayAr(booking.endDate)}
                   {booking.shift && booking.shift !== "FULL" && ` · شفت ${booking.shift === "MORNING" ? "صباحي" : "مسائي"}`}
-                  {" · "}{formatMoney(booking.totalPrice)}
+                  {" · "}{formatMoney(Number(booking.totalPrice) + Number(booking.loyaltyDiscount ?? 0))}
+                  {Number(booking.loyaltyDiscount) > 0 && ` · يدفع الزبون ${formatMoney(booking.totalPrice)}`}
                 </p>
               </div>
               {booking.status === "PENDING" && (

@@ -123,7 +123,7 @@ export default function LoyaltyPage() {
                     <Metric label="زبائن لديهم حجوزات مكتملة" value={stat.members} />
                     <Metric label="خصومات مكتسبة" value={stat.earned} />
                     <Metric label="خصومات مستخدمة" value={stat.used} />
-                    <Metric label="إجمالي الخصم (د.ع)" value={stat.totalDiscount} />
+                    <Metric label="تتحمله المنصة (د.ع)" value={stat.totalDiscount} />
                   </div>
                 )}
               </div>

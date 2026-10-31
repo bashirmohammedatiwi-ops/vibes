@@ -58,7 +58,7 @@ export function CalendarDayPanel({
 
   const dayRevenue = useMemo(
     () =>
-      dayBookings.reduce((sum, b) => sum + Number((b as CalendarBooking & { totalPrice?: number | string }).totalPrice ?? 0), 0),
+      dayBookings.reduce((sum, b) => sum + Number(b.totalPrice ?? 0) + Number(b.loyaltyDiscount ?? 0), 0),
     [dayBookings],
   );
 

@@ -1,4 +1,32 @@
-import { loyaltyDiscount, loyaltyProgress, normalizeLoyaltyConfig } from './loyalty.config';
+import {
+  loyaltyDiscount,
+  loyaltyProgress,
+  normalizeLoyaltyConfig,
+  ownerAmount,
+  rescaleLoyaltyDiscount,
+} from './loyalty.config';
+
+describe('platform-funded loyalty discount', () => {
+  it('pays the owner the price before the discount', () => {
+    expect(ownerAmount({ totalPrice: '75000.00', loyaltyDiscount: '25000.00' })).toBe(100000);
+  });
+
+  it('leaves bookings without a loyalty discount unchanged', () => {
+    expect(ownerAmount({ totalPrice: 90000, loyaltyDiscount: 0 })).toBe(90000);
+  });
+
+  it('handles empty aggregate sums', () => {
+    expect(ownerAmount({ totalPrice: null, loyaltyDiscount: null })).toBe(0);
+  });
+
+  it('keeps the same discount rate after a reschedule', () => {
+    expect(rescaleLoyaltyDiscount(200000, { totalPrice: 75000, loyaltyDiscount: 25000 })).toBe(50000);
+  });
+
+  it('does not invent a discount on a normal booking', () => {
+    expect(rescaleLoyaltyDiscount(200000, { totalPrice: 75000, loyaltyDiscount: 0 })).toBe(0);
+  });
+});
 
 describe('loyalty progress', () => {
   it('counts up to the required bookings', () => {

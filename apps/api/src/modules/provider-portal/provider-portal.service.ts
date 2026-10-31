@@ -6,6 +6,7 @@ import { summarizeCoverage } from '../../common/utils/coverage.util';
 import { bookingDaysConflict, resolveBookingMode } from '../../common/utils/shift.util';
 import { resolveBookingShift } from '../../common/utils/pricing.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ownerAmount } from '../loyalty/loyalty.config';
 
 const ACTIVE_STATUSES: BookingStatus[] = [
   BookingStatus.PENDING,
@@ -91,7 +92,7 @@ export class ProviderPortalService {
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
           createdAt: { gte: monthStart },
         },
-        _sum: { totalPrice: true },
+        _sum: { totalPrice: true, loyaltyDiscount: true },
         _count: true,
       }),
       this.prisma.booking.findMany({
@@ -112,7 +113,7 @@ export class ProviderPortalService {
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
           startDate: { gte: monthStart, lt: nextMonth },
         },
-        _sum: { totalPrice: true },
+        _sum: { totalPrice: true, loyaltyDiscount: true },
         _count: true,
       }),
       this.prisma.booking.findMany({
@@ -134,7 +135,7 @@ export class ProviderPortalService {
     };
     for (const row of monthByShiftRows) {
       monthByShift[row.shift] = {
-        revenue: Number(row._sum.totalPrice ?? 0),
+        revenue: ownerAmount(row._sum),
         bookings: row._count,
       };
     }
@@ -143,7 +144,7 @@ export class ProviderPortalService {
       propertyCount,
       activeBookings,
       pendingBookings,
-      monthRevenue: monthAgg._sum.totalPrice ?? 0,
+      monthRevenue: ownerAmount(monthAgg._sum),
       monthBookings: monthAgg._count,
       monthByShift,
       upcoming,
@@ -221,7 +222,7 @@ export class ProviderPortalService {
         payment: { status: PaymentStatus.PAID },
         createdAt: { gte: since },
       },
-      select: { totalPrice: true, createdAt: true },
+      select: { totalPrice: true, loyaltyDiscount: true, createdAt: true },
     });
 
     const buckets = new Map<string, { revenue: number; bookings: number }>();
@@ -236,7 +237,7 @@ export class ProviderPortalService {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const bucket = buckets.get(key);
       if (bucket) {
-        bucket.revenue += Number(booking.totalPrice);
+        bucket.revenue += ownerAmount(booking);
         bucket.bookings += 1;
       }
     }

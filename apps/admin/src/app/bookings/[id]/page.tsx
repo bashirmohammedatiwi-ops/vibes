@@ -268,9 +268,14 @@ export default function BookingDetailPage() {
           value={
             Number(booking.discountAmount) > 0 ? (
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-muted line-through">{Number(booking.totalPrice).toLocaleString("ar-IQ") + Number(booking.discountAmount).toLocaleString("ar-IQ")} د.ع</span>
+                <span className="text-muted line-through">{(Number(booking.totalPrice) + Number(booking.discountAmount)).toLocaleString("ar-IQ")} د.ع</span>
                 <span className="font-bold text-success">خصم {Number(booking.discountAmount).toLocaleString("ar-IQ")} د.ع</span>
                 <span className="font-bold">{Number(booking.totalPrice).toLocaleString("ar-IQ")} د.ع</span>
+                {Number(booking.loyaltyDiscount) > 0 && (
+                  <span className="text-xs text-muted">
+                    خصم الولاء على المنصة · مستحق المالك {(Number(booking.totalPrice) + Number(booking.loyaltyDiscount)).toLocaleString("ar-IQ")} د.ع
+                  </span>
+                )}
               </span>
             ) : (
               `${Number(booking.totalPrice).toLocaleString("ar-IQ")} د.ع`

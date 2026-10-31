@@ -3,6 +3,7 @@ import { BookingStatus, KycStatus, Prisma } from '@prisma/client';
 import { PaginationService } from '../../common/services/query-helpers';
 import { summarizeCoverage } from '../../common/utils/coverage.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ownerAmount } from '../loyalty/loyalty.config';
 
 const providerInclude = {
   user: { select: { id: true, name: true, phone: true, role: true } },
@@ -91,7 +92,7 @@ export class AdminProvidersService {
           property: { providerId: id },
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
         },
-        _sum: { totalPrice: true },
+        _sum: { totalPrice: true, loyaltyDiscount: true },
         _count: { id: true },
       }),
       this.prisma.booking.groupBy({
@@ -142,7 +143,8 @@ export class AdminProvidersService {
       provider,
       properties,
       stats: {
-        revenue: revenueAgg._sum.totalPrice ?? 0,
+        revenue: ownerAmount(revenueAgg._sum),
+        platformFundedLoyalty: Number(revenueAgg._sum.loyaltyDiscount ?? 0),
         confirmedBookings: revenueAgg._count.id,
         bookingsByStatus: bookingCounts.map((r) => ({ status: r.status, count: r._count.id })),
       },
