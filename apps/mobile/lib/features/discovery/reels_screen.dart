@@ -484,7 +484,7 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen>
 // الرأس العائم — بلا ضبابية (تكلفة إطار كاملة فوق الفيديو)
 // ═══════════════════════════════════════════════════════════
 
-class _FloatingChrome extends StatelessWidget {
+class _FloatingChrome extends ConsumerWidget {
   const _FloatingChrome({
     required this.tab,
     required this.world,
@@ -498,7 +498,7 @@ class _FloatingChrome extends StatelessWidget {
   final ValueChanged<HomeSection?> onWorldChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final onTours = tab == _ExploreTab.tours;
     return Positioned(
       top: 0,
@@ -559,7 +559,9 @@ class _FloatingChrome extends StatelessWidget {
                             selected: world == null,
                             onTap: () => onWorldChanged(null),
                           ),
-                          for (final section in HomeSection.values) ...[
+                          for (final section in ref.watch(
+                            availableWorldsProvider,
+                          )) ...[
                             const SizedBox(width: 8),
                             _WorldChip(
                               label: section.label,

@@ -87,6 +87,9 @@ const listCardSelect = {
   hasIndoorPool: true,
   capacity: true,
   pricePerDay: true,
+  // البطاقات تعرض «يبدأ من» أرخص شفت — بدونها يظهر سعر اليوم الكامل بوحدة «للفترة»
+  priceMorningShift: true,
+  priceEveningShift: true,
   ratingAvg: true,
   ratingCount: true,
   latitude: true,

@@ -50,7 +50,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   )..repeat();
   double _page = 0;
 
-  static const _slides = [
+  static const _allSlides = [
     _Slide(
       HomeSection.farm,
       'المزارع', // i18n-ok
@@ -113,6 +113,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 
   int get _index => _page.round().clamp(0, _slides.length - 1);
 
+  /// لوحات الأقسام التي فيها أماكن فقط — القسم الفارغ لا يُعرض حتى يُضاف له مكان.
+  List<_Slide> get _slides {
+    final worlds = ref.read(availableWorldsProvider);
+    return [
+      for (final slide in _allSlides)
+        if (worlds.contains(slide.world)) slide,
+    ];
+  }
+
   Future<void> _start(HomeSection world) async {
     HapticFeedback.mediumImpact();
     ref.read(homeSectionProvider.notifier).state = world;
@@ -131,6 +140,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(availableWorldsProvider);
     final p = _palette;
     final slide = _slides[_index];
     final isLast = _index == _slides.length - 1;

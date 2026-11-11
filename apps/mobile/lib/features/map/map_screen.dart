@@ -159,8 +159,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _selectedId = null;
   });
 
+  // الشاشة تُفتح خارج هيكل التبويبات — Material يمنح حقول النص والحبر أصلها المطلوب
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Material(type: MaterialType.transparency, child: _content(context));
+
+  Widget _content(BuildContext context) {
     final properties = ref.watch(propertiesProvider(null));
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -514,7 +518,7 @@ String _shortPrice(num v) {
 // الرأس العائم — بحث + تبديل العرض + فلاتر
 // ═══════════════════════════════════════════════════════════
 
-class _MapHeader extends StatelessWidget {
+class _MapHeader extends ConsumerWidget {
   const _MapHeader({
     required this.palette,
     required this.onDark,
@@ -550,7 +554,7 @@ class _MapHeader extends StatelessWidget {
   final ValueChanged<String?> onProvince;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -659,7 +663,7 @@ class _MapHeader extends StatelessWidget {
                 palette: palette,
                 onTap: () => onType(null),
               ),
-              for (final s in HomeSection.values) ...[
+              for (final s in ref.watch(availableWorldsProvider)) ...[
                 const SizedBox(width: 8),
                 _WorldFilter(
                   label: s.label,
@@ -1189,8 +1193,7 @@ class _PlaceCard extends StatelessWidget {
                                 children: [
                                   FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    alignment:
-                                        AlignmentDirectional.centerStart,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: priceText,
                                   ),
                                   Text(

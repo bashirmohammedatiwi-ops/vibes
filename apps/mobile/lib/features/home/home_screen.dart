@@ -62,6 +62,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     _scroll.addListener(_onScroll);
     PerfProbe.run(_scroll);
+    // القسم الفارغ يختفي — إن كان هو المختار ننتقل لأول قسم فيه أماكن
+    ref.listenManual<List<HomeSection>>(availableWorldsProvider, (_, worlds) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final current = ref.read(homeSectionProvider);
+        if (!worlds.contains(current)) {
+          ref.read(homeSectionProvider.notifier).state = worlds.first;
+        }
+      });
+    }, fireImmediately: true);
   }
 
   void _onScroll() {
@@ -907,11 +917,13 @@ class _Sheet extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: _SearchField(section: section),
           ),
-          _SheetTitle('اختر عالمك'.tr),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: _WorldTiles(),
-          ),
+          if (ref.watch(availableWorldsProvider).length > 1) ...[
+            _SheetTitle('اختر عالمك'.tr),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: _WorldTiles(),
+            ),
+          ],
           const SizedBox(height: 22),
           for (final key in homeLayoutNow(ref).header)
             ...switch (key) {
@@ -1060,8 +1072,10 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
                     province == null || _hint != 0
                         ? hint
                         : switch (widget.section) {
-                            HomeSection.farm => 'ابحث عن مزرعة في {province}', // i18n-ok
-                            HomeSection.hall => 'ابحث عن قاعة في {province}', // i18n-ok
+                            HomeSection.farm =>
+                              'ابحث عن مزرعة في {province}', // i18n-ok
+                            HomeSection.hall =>
+                              'ابحث عن قاعة في {province}', // i18n-ok
                             HomeSection.decoration =>
                               'ابحث عن خدمة تزيين في {province}', // i18n-ok
                           }.trArgs({'province': province.name}),
@@ -1485,6 +1499,8 @@ class _WorldTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(homeSectionProvider);
+    final worlds = ref.watch(availableWorldsProvider);
+    final at = worlds.indexOf(current).clamp(0, worlds.length - 1);
     final all =
         ref.watch(propertiesProvider(null)).valueOrNull ?? const <Property>[];
     final p = current.palette;
@@ -1495,11 +1511,8 @@ class _WorldTiles extends ConsumerWidget {
         if (v.abs() < 220) return;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         final step = (v < 0 ? 1 : -1) * (rtl ? -1 : 1);
-        final next = (current.index + step).clamp(
-          0,
-          HomeSection.values.length - 1,
-        );
-        _selectWorld(ref, HomeSection.values[next]);
+        final next = (at + step).clamp(0, worlds.length - 1);
+        _selectWorld(ref, worlds[next]);
       },
       child: Container(
         height: 62,
@@ -1511,14 +1524,14 @@ class _WorldTiles extends ConsumerWidget {
         ),
         child: LayoutBuilder(
           builder: (context, c) {
-            final w = c.maxWidth / HomeSection.values.length;
+            final w = c.maxWidth / worlds.length;
             return Stack(
               children: [
                 // المؤشر المنزلق — كبسولة بلون العالم مع لمعة علوية
                 AnimatedPositionedDirectional(
                   duration: _duration,
                   curve: _curve,
-                  start: current.index * w,
+                  start: at * w,
                   top: 0,
                   bottom: 0,
                   width: w,
@@ -1559,7 +1572,7 @@ class _WorldTiles extends ConsumerWidget {
                 Positioned.fill(
                   child: Row(
                     children: [
-                      for (final s in HomeSection.values)
+                      for (final s in worlds)
                         Expanded(
                           child: _WorldSegment(
                             section: s,
@@ -1671,10 +1684,11 @@ class _WorldSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(homeSectionProvider);
+    final worlds = ref.watch(availableWorldsProvider);
     return Row(
       children: [
-        for (final s in HomeSection.values) ...[
-          if (s.index > 0) const SizedBox(width: 6),
+        for (final s in worlds) ...[
+          if (s != worlds.first) const SizedBox(width: 6),
           Expanded(
             child: GestureDetector(
               onTap: () => _selectWorld(ref, s),
@@ -2148,83 +2162,83 @@ class _DestinationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = section.palette;
     final tile = Container(
-        width: 128,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: p.glow.withValues(alpha: .14),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
+      width: 128,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: p.glow.withValues(alpha: .14),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (imageUrl != null && imageUrl!.isNotEmpty)
+              VibesNetImage(
+                url: imageUrl!,
+                fit: BoxFit.cover,
+                memCacheWidth: 360,
+              )
+            else
+              DecoratedBox(
+                decoration: BoxDecoration(gradient: p.nightfall),
+                child: Align(
+                  alignment: const Alignment(0, -.35),
+                  child: Icon(
+                    Icons.location_city_rounded,
+                    size: 34,
+                    color: p.accentLight.withValues(alpha: .7),
+                  ),
+                ),
+              ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [.35, 1],
+                  colors: [Colors.transparent, p.night.withValues(alpha: .9)],
+                ),
+              ),
             ),
+            PositionedDirectional(
+              start: 10,
+              end: 10,
+              bottom: 9,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: VibesFont.ui,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!available) ...[
+              ColoredBox(color: Colors.black.withValues(alpha: .38)),
+              const PositionedDirectional(
+                top: 8,
+                start: 8,
+                child: ComingSoonPill(),
+              ),
+            ],
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (imageUrl != null && imageUrl!.isNotEmpty)
-                VibesNetImage(
-                  url: imageUrl!,
-                  fit: BoxFit.cover,
-                  memCacheWidth: 360,
-                )
-              else
-                DecoratedBox(
-                  decoration: BoxDecoration(gradient: p.nightfall),
-                  child: Align(
-                    alignment: const Alignment(0, -.35),
-                    child: Icon(
-                      Icons.location_city_rounded,
-                      size: 34,
-                      color: p.accentLight.withValues(alpha: .7),
-                    ),
-                  ),
-                ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [.35, 1],
-                    colors: [Colors.transparent, p.night.withValues(alpha: .9)],
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                start: 10,
-                end: 10,
-                bottom: 9,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: VibesFont.ui,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!available) ...[
-                ColoredBox(color: Colors.black.withValues(alpha: .38)),
-                const PositionedDirectional(
-                  top: 8,
-                  start: 8,
-                  child: ComingSoonPill(),
-                ),
-              ],
-            ],
-          ),
-        ),
+      ),
     );
     if (!available) {
       return Semantics(
@@ -3484,11 +3498,17 @@ const _occasions = [
   ),
 ];
 
-class _OccasionsSection extends StatelessWidget {
+class _OccasionsSection extends ConsumerWidget {
   const _OccasionsSection();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final worlds = ref.watch(availableWorldsProvider);
+    final occasions = [
+      for (final o in _occasions)
+        if (o.worlds.every(worlds.contains)) o,
+    ];
+    if (occasions.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3503,9 +3523,9 @@ class _OccasionsSection extends StatelessWidget {
             clipBehavior: Clip.none,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: _occasions.length,
+            itemCount: occasions.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => _OccasionTile(occasion: _occasions[i]),
+            itemBuilder: (context, i) => _OccasionTile(occasion: occasions[i]),
           ),
         ),
       ],

@@ -739,11 +739,7 @@ class _SearchBarState extends State<_SearchBar> {
                   color: placePaper,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 15,
-                  color: placeInk2,
-                ),
+                child: Icon(Icons.close_rounded, size: 15, color: placeInk2),
               ),
             ),
           const SizedBox(width: 6),
@@ -802,14 +798,15 @@ class _SearchBarState extends State<_SearchBar> {
 }
 
 /// ── فلاتر النوع — بطاقات بيضاء بحدود عالمها ──
-class _TypeFilterRow extends StatelessWidget {
+class _TypeFilterRow extends ConsumerWidget {
   const _TypeFilterRow({required this.selected, required this.onSelected});
 
   final String? selected;
   final ValueChanged<String?> onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final worlds = ref.watch(availableWorldsProvider);
     return SizedBox(
       height: 42,
       child: ListView(
@@ -823,7 +820,7 @@ class _TypeFilterRow extends StatelessWidget {
             selected: selected == null,
             onTap: () => onSelected(null),
           ),
-          ...HomeSection.values.map(
+          ...worlds.map(
             (section) => Padding(
               padding: const EdgeInsetsDirectional.only(start: 8),
               child: _TypeChip(
@@ -1177,7 +1174,7 @@ class _SearchDiscover extends ConsumerWidget {
         // بطاقات الأنواع الثلاثة — كبيرة وجميلة
         Row(
           children: [
-            for (final section in HomeSection.values) ...[
+            for (final section in ref.watch(availableWorldsProvider)) ...[
               Expanded(
                 child: _DiscoverTypeCard(
                   section: section,
@@ -1417,11 +1414,7 @@ class _SavedSearchRow extends StatelessWidget {
                 color: placePaper,
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(
-                Icons.history_rounded,
-                size: 17,
-                color: placeInk2,
-              ),
+              child: Icon(Icons.history_rounded, size: 17, color: placeInk2),
             ),
             const SizedBox(width: 12),
             Expanded(

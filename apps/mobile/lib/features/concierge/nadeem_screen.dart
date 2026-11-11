@@ -18,6 +18,7 @@ import '../../shared/widgets/maison_shapes.dart';
 import '../../shared/widgets/vibes_graphics.dart';
 import '../../shared/widgets/world_glyphs.dart';
 import '../../shared/widgets/world_ui.dart';
+import '../home/home_sections.dart';
 import 'nadeem_config.dart';
 
 /// ═══════════════════════════════════════════════════════════
@@ -1609,7 +1610,11 @@ class _TypePicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = config.types;
+    final worlds = ref.watch(availableWorldsProvider);
+    final items = [
+      for (final it in config.types)
+        if (worlds.contains(it.$2)) it,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

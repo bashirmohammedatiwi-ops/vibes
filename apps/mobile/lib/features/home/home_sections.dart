@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/i18n/i18n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/data/property_providers.dart';
 import '../../shared/widgets/vibes_graphics.dart';
 
 /// ═══════════════════════════════════════════════════════════
@@ -18,6 +20,46 @@ enum HomeSection { farm, hall, decoration }
 final homeSectionProvider = StateProvider<HomeSection>(
   (ref) => HomeSection.farm,
 );
+
+/// آخر قائمة عوالم معروفة — تُقرأ في شاشة البداية لتظهر الأقسام الصحيحة قبل وصول الأماكن.
+final knownWorldsProvider = StateProvider<List<HomeSection>?>((ref) => null);
+
+const _knownWorldsKey = 'available_worlds';
+
+Future<List<HomeSection>?> readKnownWorlds() async {
+  final prefs = await SharedPreferences.getInstance();
+  final names = prefs.getStringList(_knownWorldsKey);
+  if (names == null) return null;
+  final worlds = HomeSection.values
+      .where((s) => names.contains(s.name))
+      .toList();
+  return worlds.isEmpty ? null : worlds;
+}
+
+/// العوالم التي فيها أماكن منشورة — القسم الفارغ لا يظهر في التطبيق حتى يُضاف له مكان.
+/// يبقى عالم واحد على الأقل، وقبل وصول الأماكن تُستعمل آخر قائمة معروفة.
+final availableWorldsProvider = Provider<List<HomeSection>>((ref) {
+  final known = ref.watch(knownWorldsProvider);
+  return ref
+      .watch(propertiesProvider(null))
+      .when(
+        data: (list) {
+          final types = {for (final p in list) p.type.name.toUpperCase()};
+          final worlds = HomeSection.values
+              .where((s) => types.contains(s.typeFilter))
+              .toList();
+          if (worlds.isEmpty) worlds.add(HomeSection.farm);
+          SharedPreferences.getInstance().then(
+            (p) => p.setStringList(_knownWorldsKey, [
+              for (final s in worlds) s.name,
+            ]),
+          );
+          return worlds;
+        },
+        loading: () => known ?? const [HomeSection.farm],
+        error: (_, _) => known ?? HomeSection.values,
+      );
+});
 
 extension HomeSectionX on HomeSection {
   /// اللون التوقيعي للقسم — من لوحة الهوية الرسمية

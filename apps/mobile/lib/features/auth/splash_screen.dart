@@ -99,7 +99,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted) return;
     // العودة إلى آخر عالم تصفّحه المستخدم
     final last = prefs.getString('last_world');
-    for (final s in HomeSection.values) {
+    ref.read(knownWorldsProvider.notifier).state = await readKnownWorlds();
+    if (!mounted) return;
+    for (final s in ref.read(availableWorldsProvider)) {
       if (s.name == last) ref.read(homeSectionProvider.notifier).state = s;
     }
 
@@ -702,21 +704,22 @@ class _Wordmark extends StatelessWidget {
   }
 }
 
-class _Tagline extends StatelessWidget {
+class _Tagline extends ConsumerWidget {
   const _Tagline({required this.t});
 
   final double t;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final worlds = ref.watch(availableWorldsProvider);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (final s in HomeSection.values) ...[
-          if (s.index > 0) const SizedBox(width: 18),
+        for (final (i, s) in worlds.indexed) ...[
+          if (i > 0) const SizedBox(width: 18),
           Builder(
             builder: (context) {
-              final at = .80 + s.index * .028;
+              final at = .80 + i * .028;
               final dot = _T.ease(t, at, at + .07, _spring);
               final word = _T.ease(t, at + .015, at + .09);
               return Row(
