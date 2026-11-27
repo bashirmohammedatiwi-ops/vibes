@@ -122,7 +122,7 @@ const _privacyAr = LegalDoc(
           lead: 'صاحب المكان الذي تحجزه:',
         ),
         LegalItem(
-          'الاستضافة، بوابات الدفع، وخدمة الخرائط — بالقدر اللازم لتقديم الخدمة فقط.',
+          'الاستضافة، بوابات الدفع، خدمة الخرائط، وخدمة ترجمة آلية (Anthropic) تترجم المحتوى العام فقط — أسماء الأماكن وأوصافها والتقييمات المنشورة — لعرضه بالإنجليزية، دون رقمك أو اسمك أو رسائلك. كل ذلك بالقدر اللازم لتقديم الخدمة فقط.',
           lead: 'مزوّدو الخدمة:',
         ),
         LegalItem('إذا طُلب ذلك قانونياً.', lead: 'الجهات الرسمية:'),
@@ -232,7 +232,7 @@ const _privacyEn = LegalDoc(
           lead: 'The owner of the place you book:',
         ),
         LegalItem(
-          'Hosting, payment gateways and the map service — only as needed to provide the service.',
+          'Hosting, payment gateways, the map service, and a machine-translation service (Anthropic) that translates public content only (place names and descriptions, published reviews) for English display, never your number, name or messages. All only as needed to provide the service.',
           lead: 'Service providers:',
         ),
         LegalItem('When legally required.', lead: 'Authorities:'),

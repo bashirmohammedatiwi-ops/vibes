@@ -21,6 +21,7 @@ import '../../shared/widgets/world_ui.dart';
 import '../auth/auth_controller.dart';
 import '../home/home_sections.dart';
 import '../social/experiences_screen.dart';
+import 'photo_tours.dart';
 
 /// ═══════════════════════════════════════════════════════════
 /// الاستكشاف — ريلز عمودية ملء الشاشة بمحرّك تشغيل مركزي:
@@ -429,11 +430,17 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen>
                       final items = _filter(list);
                       _adoptItems(items);
                       if (items.isEmpty) {
+                        // لا جولات فيديو بعد — نعرض الأماكن كجولات بالصور
+                        // حتى لا يبقى التبويب فارغاً
                         return Stack(
                           children: [
-                            _NoReels(
-                              world: _world,
-                              onShowAll: () => _onWorldChanged(null),
+                            PhotoTours(
+                              key: ValueKey('photos-${_world?.name}'),
+                              world: _world?.name,
+                              empty: _NoReels(
+                                world: _world,
+                                onShowAll: () => _onWorldChanged(null),
+                              ),
                             ),
                             chrome,
                           ],
