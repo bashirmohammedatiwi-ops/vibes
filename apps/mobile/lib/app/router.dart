@@ -35,6 +35,8 @@ import '../features/compare/compare_feature.dart';
 import '../features/loyalty/loyalty_screen.dart';
 import '../features/social/provider_profile_screen.dart';
 import '../features/concierge/nadeem_screen.dart';
+import '../features/legal/legal_content.dart';
+import '../features/legal/legal_screen.dart';
 import '../shared/widgets/app_shell.dart';
 import '../shared/widgets/property_world_theme.dart';
 
@@ -56,6 +58,8 @@ bool _guestPath(String location) {
     '/experiences',
     '/map',
     '/compare',
+    '/privacy',
+    '/terms',
   };
   if (open.contains(location)) return true;
   const prefixes = [
@@ -347,6 +351,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/loyalty',
         pageBuilder: (context, state) =>
             _fadeSlide(state: state, child: const LoyaltyScreen()),
+      ),
+      GoRoute(
+        path: '/privacy',
+        pageBuilder: (context, state) => _fadeSlide(
+          state: state,
+          child: const LegalScreen(kind: LegalKind.privacy),
+        ),
+      ),
+      GoRoute(
+        path: '/terms',
+        pageBuilder: (context, state) => _fadeSlide(
+          state: state,
+          child: const LegalScreen(kind: LegalKind.terms),
+        ),
       ),
       GoRoute(
         path: '/compare',

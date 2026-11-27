@@ -1,2 +1,9 @@
 "CFBundleDisplayName" = "أجواء";
 "CFBundleName" = "أجواء";
+"NSCameraUsageDescription" = "يستخدم VIBES الكاميرا لتصوير إيصال الدفع ومشاركة صور تجربتك.";
+"NSPhotoLibraryUsageDescription" = "يستخدم VIBES صورك لإرفاق إيصال الدفع ومشاركة صور تجربتك.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ VIBES الفواتير والصور في مكتبة صورك عند طلبك.";
+"NSLocationWhenInUseUsageDescription" = "يستخدم VIBES موقعك لعرض الأماكن القريبة منك.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم VIBES موقعك أثناء استخدام التطبيق فقط لعرض الأماكن القريبة منك، ولا يتتبعك في الخلفية.";
+"NSLocationAlwaysUsageDescription" = "يستخدم VIBES موقعك أثناء استخدام التطبيق فقط لعرض الأماكن القريبة منك، ولا يتتبعك في الخلفية.";
+"NSMicrophoneUsageDescription" = "يستخدم VIBES الميكروفون أثناء الاتصال الصوتي من داخل التطبيق بفريق الدعم أو بصاحب المكان فقط، ولا يسجّل الصوت.";

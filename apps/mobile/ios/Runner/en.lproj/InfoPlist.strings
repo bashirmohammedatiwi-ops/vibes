@@ -1,2 +1,9 @@
 "CFBundleDisplayName" = "VIBES";
 "CFBundleName" = "VIBES";
+"NSCameraUsageDescription" = "VIBES uses the camera to photograph your payment receipt and share photos of your experience.";
+"NSPhotoLibraryUsageDescription" = "VIBES uses your photos to attach a payment receipt and share photos of your experience.";
+"NSPhotoLibraryAddUsageDescription" = "VIBES saves invoices and photos to your photo library when you ask it to.";
+"NSLocationWhenInUseUsageDescription" = "VIBES uses your location to show places near you.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "VIBES uses your location only while you use the app, to show places near you. It never tracks you in the background.";
+"NSLocationAlwaysUsageDescription" = "VIBES uses your location only while you use the app, to show places near you. It never tracks you in the background.";
+"NSMicrophoneUsageDescription" = "VIBES uses the microphone only during in-app voice calls with support or a place owner. Calls are not recorded.";

@@ -19,7 +19,7 @@ prefixes = sys.argv[1:]
 unwrapped = missing = 0
 for d, _, fs in os.walk(lib):
     for f in fs:
-        if not f.endswith('.dart') or f == 'i18n.dart':
+        if not f.endswith('.dart') or f in ('i18n.dart', 'legal_content.dart'):
             continue
         path = os.path.join(d, f)
         rel = os.path.relpath(path, lib)

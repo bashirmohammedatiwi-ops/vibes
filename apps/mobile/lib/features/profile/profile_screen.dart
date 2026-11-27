@@ -170,12 +170,12 @@ class ProfileScreen extends ConsumerWidget {
                 MaisonMenuRow(
                   icon: Icons.privacy_tip_outlined,
                   label: 'سياسة الخصوصية'.tr,
-                  onTap: () => openLegal('/privacy'),
+                  onTap: () => context.push('/privacy'),
                 ),
                 MaisonMenuRow(
                   icon: Icons.description_outlined,
                   label: 'شروط الاستخدام'.tr,
-                  onTap: () => openLegal('/terms'),
+                  onTap: () => context.push('/terms'),
                 ),
                 MaisonMenuRow(
                   icon: Icons.info_outline_rounded,
@@ -358,12 +358,12 @@ class _GuestProfile extends ConsumerWidget {
                 MaisonMenuRow(
                   icon: Icons.privacy_tip_outlined,
                   label: 'سياسة الخصوصية'.tr,
-                  onTap: () => openLegal('/privacy'),
+                  onTap: () => context.push('/privacy'),
                 ),
                 MaisonMenuRow(
                   icon: Icons.description_outlined,
                   label: 'شروط الاستخدام'.tr,
-                  onTap: () => openLegal('/terms'),
+                  onTap: () => context.push('/terms'),
                 ),
               ],
             ),

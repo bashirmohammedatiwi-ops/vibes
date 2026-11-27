@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="سياسة الخصوصية" updated="25 تشرين الأول 2026">
+    <LegalPage title="سياسة الخصوصية" updated="27 تشرين الثاني 2026">
       <p>
         توضّح هذه السياسة كيف تتعامل منصة <strong>VIBES</strong> (تطبيق VIBES والموقع vibesiraq.com) مع بياناتك عند حجز
         المزارع وقاعات المناسبات وخدمات التزيين في العراق. باستخدامك المنصة فأنت توافق على هذه السياسة.

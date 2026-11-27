@@ -21,6 +21,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      # الرمز الحقيقي غير مرفوع — نسخة المثال تكفي للتحليل والاختبارات
+      - run: cp lib/core/constants/mapbox_token.dart.example lib/core/constants/mapbox_token.dart
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test

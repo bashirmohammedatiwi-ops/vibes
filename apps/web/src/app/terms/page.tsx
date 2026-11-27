@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "شروط الاستخدام", descri
 
 export default function Terms() {
   return (
-    <LegalPage title="شروط الاستخدام" updated="25 تشرين الأول 2026">
+    <LegalPage title="شروط الاستخدام" updated="27 تشرين الثاني 2026">
       <p>
         مرحباً بك في <strong>VIBES</strong>. باستخدامك التطبيق أو الموقع vibesiraq.com فأنت توافق على هذه الشروط و
         <Link href="/privacy" className="font-bold text-brass-deep underline">
@@ -48,6 +48,14 @@ export default function Terms() {
           </li>
           <li>يُمنع استخدام المنصة لأي غرض غير قانوني أو مسيء، أو محاولة التلاعب بالأسعار أو الحجوزات.</li>
         </ul>
+      </section>
+      <section>
+        <h2>أصحاب الأماكن</h2>
+        <p>
+          يُدير أصحاب المزارع والقاعات حجوزاتهم وتقويمهم وأسعارهم من «بوابة الملّاك» على vibesiraq.com/owner، بعد أن يتحقق
+          فريق VIBES من ملكية المكان ويربطه بحسابهم. صاحب المكان مسؤول عن دقة معلومات مكانه وأسعاره وعن الالتزام بالحجوزات
+          المؤكدة.
+        </p>
       </section>
       <section>
         <h2>المسؤولية</h2>

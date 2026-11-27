@@ -6,7 +6,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../profile/profile_screen.dart' show openLegal;
 import '../../core/theme/world_theme.dart';
 import '../../shared/widgets/maison_chrome.dart';
 import '../../shared/widgets/maison_shapes.dart';
@@ -1060,7 +1059,7 @@ class _LegalLine extends StatelessWidget {
       decoration: TextDecoration.underline,
     );
     Widget a(String label, String path) => GestureDetector(
-      onTap: () => openLegal(path),
+      onTap: () => context.push(path),
       child: Text(label, style: link),
     );
     return Wrap(

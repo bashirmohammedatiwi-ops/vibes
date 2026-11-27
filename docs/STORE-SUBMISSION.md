@@ -8,16 +8,19 @@
 | شروط الاستخدام | https://vibesiraq.com/terms |
 | رابط حذف الحساب (Google Play → Data safety → Account deletion) | https://vibesiraq.com/delete-account |
 | موقع الدعم (Support URL) / Marketing URL | https://vibesiraq.com |
+| بوابة الملّاك (للأصحاب — خارج التطبيق) | https://vibesiraq.com/owner |
+
+> سياسة الخصوصية وشروط الاستخدام تُعرضان أيضاً **كاملتين داخل التطبيق** (ملفي ← سياسة الخصوصية / شروط الاستخدام، ورابطا شاشة الدخول) مع زر لفتح النسخة الرسمية على الموقع. نصوصها في `apps/mobile/lib/features/legal/legal_content.dart` ويجب أن تبقى مطابقة لصفحتي الموقع.
 
 ## معرّفات التطبيقات
 
 | | iOS Bundle ID | Android applicationId | الإصدار |
 |---|---|---|---|
-| تطبيق الزبون (VIBES) | `com.vibesiq.app` | `com.vibes.vibes` | 1.0.0 (6) |
+| تطبيق الزبون (VIBES) | `com.vibesiq.app` | `com.vibes.vibes` | 1.0.0 (10) — ارفع رقم البناء في `pubspec.yaml` إن سبق رفع 10 |
 | تطبيق الموظفين | `com.vibesiq.staff` | `iq.vibes.staff` | 2.1.1 (25) |
 
 - Android: ارفع ملف `build/app/outputs/bundle/release/app-release.aab` (موقّع بمفتاح الرفع في `~/vibes-keys`). فعّل **Play App Signing** عند أول رفع.
-- iOS: من Xcode → Product → Archive → Distribute App → App Store Connect.
+- iOS: `MAPBOX_ACCESS_TOKEN=pk.… bash scripts/build-ios-release.sh` (يرفض البناء برمز Mapbox تجريبي، ويشغّل التحليل والاختبارات) ثم ارفع `apps/mobile/build/ios/ipa/*.ipa` بـ Transporter — أو من Xcode → Product → Archive → Distribute App.
 
 ---
 
@@ -99,13 +102,13 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 
 > VIBES is a booking marketplace for farms, event halls and decoration teams in Iraq. Browsing works without an account. To test booking: sign in with the demo phone number and 6-digit PIN above, open any place, pick an available day on the calendar and tap "احجز الآن". Payment is a manual bank transfer or local payment gateway for a physical service (venue rental), confirmed by our staff — no digital goods are sold. Account deletion: Profile (ملفي) → حذف الحساب. User-generated content (reviews, guest posts, comments, chat): every item has a ⋯ menu to report it (reviewed by our team within 24 hours) or block the user (their content disappears immediately). The Terms include a zero-tolerance policy for objectionable content.
 >
-> Owner mode: verified venue owners can switch to an owner portal from Profile → "مالك مزرعة أو قاعة؟" to manage their calendar and booking requests. Owner accounts are linked by our team after verifying ownership (no self sign-up, no payments to us inside the app). Demo owner account: <phone> / <PIN>.
+> Privacy Policy and Terms of Use are shown in full inside the app (Profile → Privacy Policy / Terms of Use, and the links on the sign-in screen), each with a link to the official web version. The app is for customers only; venue owners manage their places on a separate website (vibesiraq.com/owner) — there is no owner mode, no digital purchase and no external payment link inside the app.
 
-### بوابة المالك داخل تطبيق الزبون
+### أصحاب الأماكن
 
-- مسموحة: تطبيق واحد لنوعين من المستخدمين شائع (مثل Airbnb). لا يُباع فيها شيء رقمي، ولا تسجيل ذاتي، ولا رفع وثائق هوية.
-- **مهم:** أعطِ المراجع حساب مالك تجريبي مربوطاً بمكان تجريبي (في الملاحظات أعلاه)، وإلا قد يطلب Apple الوصول لهذه الميزة (Guideline 2.1).
-- حذف حساب المالك فوري من داخل التطبيق (حسابي في بوابة المالك ← حذف الحساب). أماكنه تبقى وتصل رسالة للدعم لإعادة ربطها أو إيقافها.
+- إدارة الأماكن **ليست داخل التطبيق**: انتقلت إلى موقع «بوابة الملّاك» https://vibesiraq.com/owner (هاتف وحاسوب). التطبيق يحتوي فقط رابطاً هادئاً إليها أسفل «ملفي».
+- **قبل الرفع:** انشر الموقع (`bash scripts/deploy-server.sh --owner-only`) وتأكد أن الرابط يفتح، وإلا يجد المراجع رابطاً معطلاً (Guideline 2.1).
+- لا حاجة لحساب مالك تجريبي للمراجعة بعد الآن.
 
 ---
 
@@ -116,3 +119,15 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 - **iOS:** اطلب **Unlisted App Distribution** من Apple (https://developer.apple.com/support/unlisted-app-distribution/) — يُرفع عادياً لكن لا يظهر في البحث ويُثبَّت برابط مباشر. أو وزّعه عبر TestFlight.
 - **Android:** استخدم مسار **Internal testing** في Google Play (حتى 100 مختبِر) — لا يحتاج مراجعة عامة.
 - يطلب التطبيق «تجاهل تحسين البطارية» و«خدمة المقدمة للمكالمات» لاستقبال مكالمات الزبائن؛ في المسار العام يطلب Google تبريراً وفيديو، لذلك المسار الداخلي أنسب.
+
+---
+
+## قائمة التحقق قبل رفع iOS
+
+- [ ] رمز Mapbox الحقيقي (السكربت يرفض الرمز التجريبي) — بدونه الخريطة فارغة.
+- [ ] رقم البناء في `apps/mobile/pubspec.yaml` أكبر من آخر build في App Store Connect.
+- [ ] نشر بوابة الملّاك وفتح https://vibesiraq.com/owner بنجاح.
+- [ ] حساب تجريبي للمراجع (رقم + رمز من 6 أرقام) له حجز سابق واحد على الأقل، مكتوب في Sign-in information.
+- [ ] لقطات شاشة iPhone 6.9" و6.5" (التطبيق iPhone فقط — لا لقطات iPad).
+- [ ] App Privacy في App Store Connect مطابق للجدول أعلاه.
+- [ ] نصوص أذونات الكاميرا/الصور/الموقع/الميكروفون مترجمة للعربية والإنجليزية (`ios/Runner/*.lproj/InfoPlist.strings`).
