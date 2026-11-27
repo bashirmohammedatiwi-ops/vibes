@@ -16,6 +16,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MarketplaceLifecycleService } from './marketplace-lifecycle.service';
 import { ChatEventsService } from './chat-events.service';
+import { maskPersonFor } from '../../common/utils/contact-privacy';
 
 const STAFF_ROLES = [UserRole.ADMIN, UserRole.STAFF] as const;
 
@@ -77,8 +78,8 @@ export class ConversationsService {
       staffNote: row.staffNote || undefined,
       booking: row.booking,
       property: row.property ?? row.booking?.property ?? null,
-      participants: row.participants.map((p) => p.user),
-      assignedTo: row.assignedTo,
+      participants: row.participants.map((p) => maskPersonFor(user, p.user)),
+      assignedTo: maskPersonFor(user, row.assignedTo),
       lastMessage: row.messages[0] ?? null,
       unread: unreadMap.get(row.id) ?? 0,
       updatedAt: row.updatedAt,
@@ -91,7 +92,10 @@ export class ConversationsService {
       where: { conversationId: id, userId: user.id },
       data: { lastReadAt: new Date() },
     });
-    return conversation;
+    return {
+      ...conversation,
+      participants: conversation.participants.map((p) => ({ ...p, user: maskPersonFor(user, p.user) })),
+    };
   }
 
   async messages(
@@ -121,7 +125,8 @@ export class ConversationsService {
         data: { lastReadAt: new Date() },
       });
     }
-    return after ? rows : rows.reverse();
+    const visible = rows.map((row) => ({ ...row, sender: maskPersonFor(user, row.sender) }));
+    return after ? visible : visible.reverse();
   }
 
   async send(

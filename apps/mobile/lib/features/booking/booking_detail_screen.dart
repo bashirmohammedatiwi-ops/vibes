@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import '../../core/utils/vibes_net_image.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/maison_chrome.dart';
 import '../../shared/widgets/vibes_graphics.dart';
+import '../../shared/widgets/support_contact.dart';
 import '../../shared/widgets/vibes_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../chat/call_screen.dart';
@@ -529,25 +531,47 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     // ── التواصل ──
                     _Section(
                       title: 'تواصل مع المضيف'.tr,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: WorldButton(
-                              label: 'محادثة'.tr,
-                              icon: Icons.chat_bubble_rounded,
-                              height: 50,
-                              onTap: () => _openChat(b),
+                          // رقم دعم أجواء ظاهر دائماً
+                          const SupportContactStrip(compact: true),
+                          const SizedBox(height: 12),
+                          // رقم المضيف لا يُرسل من الخادم إلا بعد تأكيد الحجز
+                          if (b.ownerContact?.hasNumber == true) ...[
+                            _HostContact(contact: b.ownerContact!),
+                            const SizedBox(height: 12),
+                          ] else if (b.status != BookingStatus.cancelled) ...[
+                            _Note(
+                              icon: Icons.lock_outline_rounded,
+                              color: p.accentDeep,
+                              text:
+                                  'يظهر رقم المضيف هنا بعد تأكيد حجزك — للاستفسار الآن استخدم المحادثة' // i18n-ok
+                                      .tr,
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: WorldGhostButton(
-                              label: 'اتصال'.tr,
-                              icon: Icons.call_rounded,
-                              height: 50,
-                              onTap: () =>
-                                  startCall(ref, context, bookingId: b.id),
-                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          Row(
+                            children: [
+                              Expanded(
+                                child: WorldButton(
+                                  label: 'محادثة'.tr,
+                                  icon: Icons.chat_bubble_rounded,
+                                  height: 50,
+                                  onTap: () => _openChat(b),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: WorldGhostButton(
+                                  label: 'اتصال'.tr,
+                                  icon: Icons.call_rounded,
+                                  height: 50,
+                                  onTap: () =>
+                                      startCall(ref, context, bookingId: b.id),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -1696,6 +1720,120 @@ class _PaymentCard extends ConsumerWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// اسم المضيف ورقمه مع اتصال هاتفي وواتساب ونسخ — للحجز المؤكد فقط.
+class _HostContact extends StatelessWidget {
+  const _HostContact({required this.contact});
+
+  final OwnerContact contact;
+
+  static String _digits(String v) {
+    var d = v.replaceAll(RegExp(r'\D'), '');
+    if (d.startsWith('0')) d = '964${d.substring(1)}';
+    return d;
+  }
+
+  static String _display(String v) {
+    final d = _digits(v);
+    if (d.startsWith('964') && d.length == 13) {
+      final local = '0${d.substring(3)}';
+      return '${local.substring(0, 4)} ${local.substring(4, 7)} ${local.substring(7)}';
+    }
+    return v;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.world;
+    final call = contact.callNumber!;
+    final wa = contact.whatsappNumber!;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.accentFaint,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.verified_user_rounded, size: 20, color: p.accentDeep),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      contact.name ?? 'المضيف'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: VibesFont.ui,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w900,
+                        color: Vibes.ink,
+                      ),
+                    ),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        _display(call),
+                        style: TextStyle(
+                          fontFamily: VibesFont.ui,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: p.accentDeep,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'نسخ الرقم'.tr,
+                icon: Icon(Icons.copy_rounded, size: 19, color: p.accentDeep),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: _display(call)));
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('تم نسخ الرقم'.tr)));
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: WorldGhostButton(
+                  label: 'اتصال هاتفي'.tr,
+                  icon: Icons.phone_rounded,
+                  height: 44,
+                  onTap: () => launchUrl(Uri.parse('tel:+${_digits(call)}')),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: WorldGhostButton(
+                  label: 'واتساب'.tr,
+                  icon: Icons.forum_rounded,
+                  height: 44,
+                  onTap: () => launchUrl(
+                    Uri.parse('https://wa.me/${_digits(wa)}'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

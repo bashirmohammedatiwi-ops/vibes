@@ -138,3 +138,8 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 - [ ] `apps/mobile/android/key.properties` منسوخ من `~/vibes-keys/customer.key.properties` (السكربت يرفض البناء بدونه).
 - [ ] versionCode (الرقم بعد + في `pubspec.yaml`) أكبر من آخر رفع في Play Console.
 - [ ] Data safety مطابق للجدول أعلاه، ورابط حذف الحساب https://vibesiraq.com/delete-account.
+
+## أرقام التواصل في التطبيق والموقع
+
+- **رقم دعم VIBES** يظهر دائماً في صفحة المكان وصفحة الحجز (التطبيق والموقع) وفي تذييل كل صفحة على الموقع. يُضبط من لوحة الإدارة ← الإعدادات ← رقم الدعم (`supportPhone`). **غيّره للرقم الحقيقي قبل المراجعة.**
+- **رقم صاحب المكان** لا يرسله الخادم في صفحة المكان ولا في المحادثات؛ يظهر فقط داخل صفحة الحجز بعد تأكيده (CONFIRMED) أو إتمامه (COMPLETED). القاعدة في `apps/api/src/common/utils/contact-privacy.ts`.

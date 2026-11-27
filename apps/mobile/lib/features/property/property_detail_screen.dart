@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../auth/auth_controller.dart';
@@ -20,6 +19,7 @@ import '../../shared/data/property_providers.dart';
 import '../../shared/data/marketplace_providers.dart';
 import '../../shared/data/recent_viewed.dart';
 import '../../shared/models/models.dart';
+import '../../shared/widgets/support_contact.dart';
 import '../../shared/widgets/vibes_widgets.dart';
 import '../../shared/widgets/world_ui.dart';
 import '../home/home_editorial.dart' show SectionHead;
@@ -366,11 +366,13 @@ class _PropertyPageState extends ConsumerState<_PropertyPage> {
                           ),
                         ),
                       if (p.providerName != null ||
-                          p.phone != null ||
                           p.providerId != null) ...[
                         head('المضيف'.tr),
                         pad(_HostCard(property: p)),
                       ],
+                      // رقم دعم أجواء ظاهر دائماً — رقم المضيف بعد تأكيد الحجز فقط
+                      const SizedBox(height: 12),
+                      pad(const SupportContactStrip()),
                       anchor(
                         _Anchor.reviews,
                         Column(
@@ -2169,14 +2171,6 @@ class _HostCard extends ConsumerWidget {
 
   final Property property;
 
-  Future<void> _launch(String scheme, String value) async {
-    final uri = Uri.parse('$scheme$value');
-    await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    ).catchError((_) => false);
-  }
-
   Future<void> _toggleFollow(
     BuildContext context,
     WidgetRef ref,
@@ -2210,7 +2204,6 @@ class _HostCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final world = context.world;
     final name = property.providerName ?? 'مضيف المكان'.tr;
-    final phone = property.whatsapp ?? property.phone;
     final providerId = property.providerId;
     final follow = providerId == null
         ? null
@@ -2408,17 +2401,29 @@ class _HostCard extends ConsumerWidget {
                 icon: Icons.call_outlined,
                 onTap: () => startCall(ref, context, propertyId: property.id),
               ),
-              if (phone != null) ...[
-                const SizedBox(width: 8),
-                _CircleAction(
-                  icon: Icons.forum_rounded,
-                  tint: themed(const Color(0xFF16A34A), VibesDark.success),
-                  onTap: () => _launch(
-                    'https://wa.me/',
-                    phone.replaceFirst(RegExp(r'^\+'), ''),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // رقم المضيف لا يظهر في صفحة المكان — يصلك داخل حجزك بعد تأكيده
+          Row(
+            children: [
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 15,
+                color: Vibes.inkTertiary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'رقم المضيف يظهر في صفحة حجزك بعد تأكيده'.tr,
+                  style: TextStyle(
+                    fontFamily: VibesFont.ui,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Vibes.inkTertiary,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
         ],
@@ -2462,16 +2467,15 @@ class _HostStat extends StatelessWidget {
 }
 
 class _CircleAction extends StatelessWidget {
-  const _CircleAction({required this.icon, required this.onTap, this.tint});
+  const _CircleAction({required this.icon, required this.onTap});
 
   final IconData icon;
   final VoidCallback onTap;
-  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
     final world = context.world;
-    final c = tint ?? world.accentDeep;
+    final c = world.accentDeep;
     return PressScale(
       onTap: () {
         HapticFeedback.selectionClick();

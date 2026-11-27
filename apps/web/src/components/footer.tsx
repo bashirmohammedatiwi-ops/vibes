@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { serverGet } from "@/lib/server";
+import type { Settings } from "@/lib/types";
 import { Logo } from "./logo";
+import { SupportContact } from "./support-contact";
 
-export function Footer() {
+export async function Footer() {
+  const settings = await serverGet<Settings>("/api/settings", 300);
   return (
     <footer className="mt-16 bg-midnight text-white/80">
       <div className="container-x grid gap-10 py-12 md:grid-cols-4">
@@ -11,6 +15,7 @@ export function Footer() {
             VIBES منصة عراقية لحجز المزارع وقاعات المناسبات وفرق التزيين — أسعار واضحة، أيام متاحة أمامك، وحجز صباحي أو
             مسائي أو يوم كامل بخطوات بسيطة.
           </p>
+          <SupportContact phone={settings?.supportPhone} tone="dark" className="mt-5 max-w-md" />
         </div>
         <div>
           <h3 className="mb-3 text-sm font-black text-brass-light">استكشف</h3>

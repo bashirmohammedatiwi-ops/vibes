@@ -66,8 +66,6 @@ export const publicPropertyScalars = {
   weekendPrice: true,
   priceMorningShift: true,
   priceEveningShift: true,
-  phone: true,
-  whatsapp: true,
   featured: true,
   isNew: true,
   isWinter: true,

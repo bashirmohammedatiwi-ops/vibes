@@ -496,6 +496,34 @@ class PaymentInfo {
   bool get isPaid => status == 'PAID';
 }
 
+/// رقم صاحب المكان وواتساب المكان — داخل الحجز المؤكد فقط.
+class OwnerContact {
+  const OwnerContact({this.name, this.phone, this.placePhone, this.whatsapp});
+
+  final String? name;
+  final String? phone;
+  final String? placePhone;
+  final String? whatsapp;
+
+  /// الرقم الأنسب للاتصال: رقم المكان إن وُجد وإلا رقم صاحبه.
+  String? get callNumber => _clean(placePhone) ?? _clean(phone);
+
+  /// رقم واتساب: واتساب المكان إن وُجد وإلا رقم الاتصال.
+  String? get whatsappNumber => _clean(whatsapp) ?? callNumber;
+
+  bool get hasNumber => callNumber != null;
+
+  static String? _clean(String? v) =>
+      v == null || v.trim().isEmpty ? null : v.trim();
+
+  factory OwnerContact.fromJson(Map<String, dynamic> j) => OwnerContact(
+    name: j['name'] as String?,
+    phone: j['phone'] as String?,
+    placePhone: j['placePhone'] as String?,
+    whatsapp: j['whatsapp'] as String?,
+  );
+}
+
 class Booking {
   const Booking({
     required this.id,
@@ -524,6 +552,7 @@ class Booking {
     this.origin = 'PLATFORM',
     this.guestName,
     this.guestPhone,
+    this.ownerContact,
   });
 
   final String id;
@@ -552,6 +581,9 @@ class Booking {
   final String origin;
   final String? guestName;
   final String? guestPhone;
+
+  /// تواصل صاحب المكان — يرسله الخادم فقط بعد تأكيد الحجز أو إتمامه.
+  final OwnerContact? ownerContact;
 
   static BookingStatus _status(String v) => switch (v) {
     'PENDING' => BookingStatus.pending,
@@ -635,6 +667,9 @@ class Booking {
       origin: _str(j['origin'], 'PLATFORM'),
       guestName: j['guestName'] as String?,
       guestPhone: j['guestPhone'] as String?,
+      ownerContact: j['ownerContact'] is Map<String, dynamic>
+          ? OwnerContact.fromJson(j['ownerContact'] as Map<String, dynamic>)
+          : null,
     );
   }
 

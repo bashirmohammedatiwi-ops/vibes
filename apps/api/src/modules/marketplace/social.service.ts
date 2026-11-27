@@ -9,6 +9,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PaginationService } from '../../common/services/query-helpers';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MarketplaceLifecycleService } from './marketplace-lifecycle.service';
+import { placeContactOmit } from '../../common/utils/contact-privacy';
 
 const propertyCard = {
   city: { include: { province: true } },
@@ -29,7 +30,7 @@ export class SocialService {
       where: { userId: user.id },
       include: {
         items: {
-          include: { property: { include: propertyCard } },
+          include: { property: { include: propertyCard, omit: placeContactOmit } },
           orderBy: { createdAt: 'desc' },
         },
         _count: { select: { items: true } },
@@ -58,7 +59,7 @@ export class SocialService {
       where: { id },
       include: {
         items: {
-          include: { property: { include: propertyCard } },
+          include: { property: { include: propertyCard, omit: placeContactOmit } },
           orderBy: { createdAt: 'desc' },
         },
         user: { select: { id: true, name: true } },
@@ -218,10 +219,11 @@ export class SocialService {
     const provider = await this.prisma.provider.findUnique({
       where: { id: providerId },
       include: {
-        user: { select: { id: true, name: true, phone: true, avatar: true } },
+        user: { select: { id: true, name: true, avatar: true } },
         properties: {
           where: { status: 'APPROVED' },
           include: propertyCard,
+          omit: placeContactOmit,
           orderBy: { featured: 'desc' },
           take: 40,
         },

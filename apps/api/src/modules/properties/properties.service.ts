@@ -59,7 +59,8 @@ const publicDetailSelect = {
       id: true,
       businessName: true,
       verified: true,
-      user: { select: { name: true, phone: true } },
+      // رقم صاحب المكان لا يظهر في صفحة المكان — يظهر داخل الحجز المؤكد فقط
+      user: { select: { name: true } },
       _count: { select: { followers: true } },
     },
   },

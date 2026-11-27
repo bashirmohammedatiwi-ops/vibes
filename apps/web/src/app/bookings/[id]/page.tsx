@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { use, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CalendarDays, CheckCircle2, Clock, CreditCard, FileText, Loader2, MapPin, MessageCircle, Navigation, Star, Upload, Users, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, CreditCard, FileText, Loader2, Lock, MapPin, MessageCircle, Navigation, Phone, Star, Upload, Users, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Booking, Settings } from "@/lib/types";
 import { clock, cover, fmtDateTime, fmtDay, money, num, placeLine, SHIFT_LABEL, sized, STATUS } from "@/lib/format";
 import { PageSkeleton, RequireAuth, StatusBadge } from "@/components/require-auth";
+import { SupportContact, displayPhone } from "@/components/support-contact";
 
 export default function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -236,6 +237,10 @@ function BookingDetail({ id }: { id: string }) {
         </div>
       )}
 
+      {/* الدعم دائماً، والمضيف — رقمه لا يظهر إلا بعد تأكيد الحجز */}
+      <SupportContact phone={settings?.supportPhone} className="mt-4" />
+      <HostContact b={b} />
+
       {/* الإجراءات */}
       <section className="mt-4 grid gap-2 sm:grid-cols-2">
         <ActionButton onClick={openChat} busy={busy === "chat"} icon={<MessageCircle className="h-4 w-4" />} label="محادثة الحجز" />
@@ -340,6 +345,44 @@ function ReviewForm({ propertyId }: { propertyId: string }) {
       >
         إرسال التقييم
       </button>
+    </section>
+  );
+}
+
+function digits(v: string) {
+  let d = v.replace(/\D/g, "");
+  if (d.startsWith("0")) d = `964${d.slice(1)}`;
+  return d;
+}
+
+
+function HostContact({ b }: { b: Booking }) {
+  const c = b.ownerContact;
+  const call = c?.placePhone?.trim() || c?.phone?.trim() || null;
+  if (!call) {
+    if (b.status === "CANCELLED") return null;
+    return (
+      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-cream px-4 py-3 text-sm font-bold text-ink-2">
+        <Lock className="h-4 w-4 shrink-0" /> يظهر رقم المضيف هنا بعد تأكيد حجزك — للاستفسار الآن استخدم محادثة الحجز
+      </div>
+    );
+  }
+  const wa = c?.whatsapp?.trim() || call;
+  return (
+    <section className="card mt-4 p-5">
+      <h2 className="text-lg font-black">المضيف</h2>
+      <p className="mt-1 font-bold">{c?.name || "صاحب المكان"}</p>
+      <p className="num mt-0.5 text-right text-lg font-extrabold text-brass-deep" dir="ltr">
+        {displayPhone(call)}
+      </p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <a className="btn btn-ghost h-12" href={`tel:+${digits(call)}`}>
+          <Phone className="h-4 w-4" /> اتصال
+        </a>
+        <a className="btn btn-ghost h-12" href={`https://wa.me/${digits(wa)}`} target="_blank" rel="noreferrer">
+          <MessageCircle className="h-4 w-4" /> واتساب
+        </a>
+      </div>
     </section>
   );
 }

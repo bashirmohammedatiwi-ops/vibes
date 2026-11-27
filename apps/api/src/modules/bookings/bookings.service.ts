@@ -8,6 +8,7 @@ import { MarketplaceLifecycleService } from '../marketplace/marketplace-lifecycl
 import { calculateBookingTotal, resolveBookingShift, type PriceRuleLike } from '../../common/utils/pricing.util';
 import { bookingDaysConflict, conflictLabel, resolveBookingMode } from '../../common/utils/shift.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ownerContactVisible, withoutPlaceContact } from '../../common/utils/contact-privacy';
 
 export interface CreateBookingDto {
   propertyId: string;
@@ -146,7 +147,9 @@ export class BookingsService {
         property: {
           include: {
             city: { include: { province: true } },
-            provider: { select: { userId: true } },
+            provider: {
+              select: { userId: true, businessName: true, user: { select: { name: true, phone: true } } },
+            },
             media: { orderBy: { isPrimary: 'desc' }, take: 1, select: { url: true, posterUrl: true } },
           },
         },
@@ -161,7 +164,7 @@ export class BookingsService {
       },
     });
     if (!booking) throw new NotFoundException('الحجز غير موجود');
-    const [decorated] = await this.attachCanReview(booking.userId, [booking]);
+    const [decorated] = await this.attachCanReview(booking.userId, [withOwnerContact(booking)]);
     return decorated;
   }
 
@@ -216,7 +219,10 @@ export class BookingsService {
       orderBy: { createdAt: 'desc' },
       take: 300,
     });
-    return this.attachCanReview(user.id, mine);
+    const visible = mine.map((booking) =>
+      ownerContactVisible(booking.status) ? booking : { ...booking, property: withoutPlaceContact(booking.property) },
+    );
+    return this.attachCanReview(user.id, visible);
   }
 
   private async attachCanReview<
@@ -408,4 +414,39 @@ export class BookingsService {
     }
     return updated;
   }
+}
+
+/**
+ * بيانات تواصل صاحب المكان داخل الحجز — تظهر فقط بعد تأكيد الحجز أو إتمامه.
+ * قبل ذلك يُمسح رقم/واتساب المكان ولا يُرسل رقم صاحب المكان.
+ */
+function withOwnerContact<
+  T extends {
+    status: BookingStatus;
+    property: {
+      phone: string | null;
+      whatsapp: string | null;
+      provider: { userId: string; businessName: string | null; user: { name: string | null; phone: string } | null } | null;
+    };
+  },
+>(booking: T) {
+  const { provider, ...place } = booking.property;
+  const visible = ownerContactVisible(booking.status);
+  const ownerContact = visible
+    ? {
+        name: provider?.businessName || provider?.user?.name || null,
+        phone: provider?.user?.phone ?? null,
+        placePhone: place.phone,
+        whatsapp: place.whatsapp,
+      }
+    : null;
+  return {
+    ...booking,
+    property: {
+      ...(visible ? place : withoutPlaceContact(place)),
+      provider: provider ? { userId: provider.userId } : null,
+    },
+    ownerContact,
+    ownerContactAvailable: visible,
+  };
 }

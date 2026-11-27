@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CalendarClock, Clock, MapPin, Moon, Snowflake, Star, Sun, Users, Waves } from "lucide-react";
 import { serverGet } from "@/lib/server";
-import type { PropertyCard, PropertyDetail, Review } from "@/lib/types";
+import type { PropertyCard, PropertyDetail, Review, Settings } from "@/lib/types";
 import { SITE_URL } from "@/lib/config";
 import { clock, cover, fmtDate, modeOf, money, num, placeLine, sized, TYPE_LABEL } from "@/lib/format";
 import { Gallery } from "./gallery";
 import { BookingPanel } from "./booking-panel";
 import { ContactOwner } from "./contact-owner";
+import { SupportContact } from "@/components/support-contact";
 import { Rail } from "@/components/section";
 import { FavButton } from "@/components/fav-button";
 import { ShareButton } from "./share-button";
@@ -35,9 +36,10 @@ export default async function PropertyPage({ params }: Params) {
   const { slug } = await params;
   const p = await load(slug);
   if (!p) notFound();
-  const [similar, reviews] = await Promise.all([
+  const [similar, reviews, settings] = await Promise.all([
     serverGet<PropertyCard[]>(`/api/properties/${p.id}/similar`, 300).then((r) => r ?? []),
     serverGet<Review[]>(`/api/properties/${p.id}/reviews`, 120).then((r) => r ?? p.reviews ?? []),
+    serverGet<Settings>("/api/settings", 300),
   ]);
   const mode = modeOf(p);
   const rating = num(p.ratingAvg);
@@ -287,6 +289,9 @@ export default async function PropertyPage({ params }: Params) {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <BookingPanel property={p} />
+          {/* رقم الدعم دائماً — رقم صاحب المكان يظهر في صفحة الحجز بعد تأكيده */}
+          <SupportContact phone={settings?.supportPhone} className="mt-4" />
+          <p className="mt-2 px-1 text-xs text-ink-3">رقم صاحب المكان يظهر في صفحة حجزك بعد تأكيده.</p>
         </aside>
       </div>
 

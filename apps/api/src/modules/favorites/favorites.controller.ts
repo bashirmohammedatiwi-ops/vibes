@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { placeContactOmit } from '../../common/utils/contact-privacy';
 
 class FavoriteDto {
   @IsUUID()
@@ -26,6 +27,7 @@ export class FavoritesController {
             city: { include: { province: true } },
             media: { orderBy: { sortOrder: 'asc' as const }, take: 5 },
           },
+          omit: placeContactOmit,
         },
       },
       orderBy: { createdAt: 'desc' },

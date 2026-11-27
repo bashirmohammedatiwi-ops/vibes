@@ -163,6 +163,8 @@ export type Booking = {
   invoice?: { id: string; number: string; status: string } | null;
   cancellationRequests?: { id: string; status: string; expectedRefund?: number | string | null; reason?: string | null }[];
   canReview?: boolean;
+  /** رقم صاحب المكان — يرسله الخادم فقط بعد تأكيد الحجز أو إتمامه. */
+  ownerContact?: { name?: string | null; phone?: string | null; placePhone?: string | null; whatsapp?: string | null } | null;
 };
 
 export type Settings = {
