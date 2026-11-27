@@ -96,13 +96,25 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 | الموقع (أثناء الاستخدام) | عرض الأماكن القريبة |
 | الميكروفون | الاتصال بالدعم من داخل التطبيق |
 
-## ملاحظات للمراجع (App Review Notes)
+## ملاحظات للمراجع (App Review Notes) — جاهزة للصق
 
-أنشئ حساباً تجريبياً برقم تملكه ورمز من 6 أرقام وضعه في خانة Sign-in information، مع هذا النص:
+أنشئ حساباً تجريبياً برقم تملكه (افتح التطبيق ← ملفي ← تسجيل الدخول ← اختر رمزاً من 6 أرقام)، واكتب الرقم والرمز في خانة **Sign-in information**، ثم الصق النص التالي في **Notes**:
 
-> VIBES is a booking marketplace for farms, event halls and decoration teams in Iraq. Browsing works without an account. To test booking: sign in with the demo phone number and 6-digit PIN above, open any place, pick an available day on the calendar and tap "احجز الآن". Payment is a manual bank transfer or local payment gateway for a physical service (venue rental), confirmed by our staff — no digital goods are sold. Account deletion: Profile (ملفي) → حذف الحساب. User-generated content (reviews, guest posts, comments, chat): every item has a ⋯ menu to report it (reviewed by our team within 24 hours) or block the user (their content disappears immediately). The Terms include a zero-tolerance policy for objectionable content.
+> VIBES is a booking marketplace for farms, event halls and decoration teams in Iraq. The app is in Arabic and English (Profile > Language).
 >
-> Privacy Policy and Terms of Use are shown in full inside the app (Profile → Privacy Policy / Terms of Use, and the links on the sign-in screen), each with a link to the official web version. The app is for customers only; venue owners manage their places on a separate website (vibesiraq.com/owner) — there is no owner mode, no digital purchase and no external payment link inside the app.
+> Browsing works without an account. To test booking, sign in with the demo phone number and 6-digit PIN above, open any place, choose a shift (morning / evening / full day) and an available day, then tap "Book now". Payment is a manual bank/wallet transfer or a local payment gateway for a physical service (venue rental), confirmed by our staff. No digital goods or subscriptions are sold.
+>
+> Contact: the VIBES support phone, WhatsApp and email (support@vibesiraq.com) are shown on every place and booking page. For the owners' privacy, the venue owner's phone number is shown only inside a booking after our team confirms it. Until then the customer can message or call the host through in-app chat and calls (no phone number is revealed).
+>
+> Explore tab: shows vertical video tours when places publish them, otherwise a full-screen photo tour of the places.
+>
+> Account deletion: Profile > Delete account (also at https://vibesiraq.com/delete-account).
+>
+> User-generated content (reviews, guest posts, comments, chat): every item has a menu to report it (reviewed by our team within 24 hours) or block the user (their content disappears immediately). The Terms of Use include a zero-tolerance policy for objectionable content.
+>
+> The Privacy Policy and Terms of Use are shown in full inside the app (Profile, and the links on the sign-in screen) with a link to the web version. Venue owners manage their places on a separate website (https://vibesiraq.com/owner); the app is for customers only.
+>
+> Machine translation of public place content (names, descriptions, published reviews) for English display uses a third-party AI translation service; no personal data (names, phone numbers, messages) is sent. This is disclosed in the Privacy Policy.
 
 ### أصحاب الأماكن
 
@@ -128,7 +140,8 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 - [ ] Xcode مسجّل الدخول بحساب Apple Developer (Settings → Accounts) — شهادة Apple Distribution تُنشأ تلقائياً عند الأرشفة.
 - [ ] رقم البناء في `apps/mobile/pubspec.yaml` أكبر من آخر build في App Store Connect.
 - [ ] نشر بوابة الملّاك وفتح https://vibesiraq.com/owner بنجاح.
-- [ ] حساب تجريبي للمراجع (رقم + رمز من 6 أرقام) له حجز سابق واحد على الأقل، مكتوب في Sign-in information.
+- [ ] حساب تجريبي للمراجع (رقم + رمز من 6 أرقام) مكتوب في Sign-in information، مع النص أعلاه في Notes.
+- [ ] رفع البناء: Xcode ← Window ← Organizer ← VIBES 1.0.0 (10) ← Validate App ثم Distribute App ← App Store Connect ← Upload.
 - [ ] لقطات شاشة iPhone 6.9" و6.5" (التطبيق iPhone فقط — لا لقطات iPad).
 - [ ] App Privacy في App Store Connect مطابق للجدول أعلاه.
 - [ ] نصوص أذونات الكاميرا/الصور/الموقع/الميكروفون مترجمة للعربية والإنجليزية (`ios/Runner/*.lproj/InfoPlist.strings`).
