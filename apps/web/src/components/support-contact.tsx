@@ -1,4 +1,4 @@
-import { Headset, MessageCircle, Phone } from "lucide-react";
+import { Headset, Mail, MessageCircle, Phone } from "lucide-react";
 
 function digits(v: string) {
   let d = v.replace(/\D/g, "");
@@ -16,7 +16,17 @@ export function displayPhone(v: string) {
 }
 
 /** رقم دعم VIBES — ظاهر دائماً (رقم صاحب المكان يظهر فقط داخل الحجز المؤكد). */
-export function SupportContact({ phone, tone = "light", className = "" }: { phone?: string | null; tone?: "light" | "dark"; className?: string }) {
+export function SupportContact({
+  phone,
+  email,
+  tone = "light",
+  className = "",
+}: {
+  phone?: string | null;
+  email?: string | null;
+  tone?: "light" | "dark";
+  className?: string;
+}) {
   if (!phone?.trim()) return null;
   const n = digits(phone);
   const dark = tone === "dark";
@@ -34,6 +44,11 @@ export function SupportContact({ phone, tone = "light", className = "" }: { phon
         <p className="num text-right font-extrabold" dir="ltr">
           {displayPhone(phone)}
         </p>
+        {email && (
+          <a href={`mailto:${email}`} className={`block text-right text-xs font-bold underline-offset-2 hover:underline ${dark ? "text-white/70" : "text-ink-2"}`} dir="ltr">
+            {email}
+          </a>
+        )}
       </div>
       <div className="flex gap-2">
         <a
@@ -52,6 +67,15 @@ export function SupportContact({ phone, tone = "light", className = "" }: { phon
         >
           <MessageCircle className="h-4 w-4" />
         </a>
+        {email && (
+          <a
+            href={`mailto:${email}`}
+            aria-label="بريد الدعم"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border ${dark ? "border-white/15 hover:bg-white/10" : "border-line bg-white hover:border-line-strong"}`}
+          >
+            <Mail className="h-4 w-4" />
+          </a>
+        )}
       </div>
     </div>
   );

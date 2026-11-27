@@ -15,7 +15,7 @@ export async function Footer() {
             VIBES منصة عراقية لحجز المزارع وقاعات المناسبات وفرق التزيين — أسعار واضحة، أيام متاحة أمامك، وحجز صباحي أو
             مسائي أو يوم كامل بخطوات بسيطة.
           </p>
-          <SupportContact phone={settings?.supportPhone} tone="dark" className="mt-5 max-w-md" />
+          <SupportContact phone={settings?.supportPhone} email={settings?.supportEmail} tone="dark" className="mt-5 max-w-md" />
         </div>
         <div>
           <h3 className="mb-3 text-sm font-black text-brass-light">استكشف</h3>

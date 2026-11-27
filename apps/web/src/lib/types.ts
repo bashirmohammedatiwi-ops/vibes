@@ -170,6 +170,7 @@ export type Booking = {
 export type Settings = {
   appName: string;
   supportPhone: string;
+  supportEmail?: string;
   paymentInstructions: string;
   cancellationPolicy: string;
   minBookingNoticeDays: string;

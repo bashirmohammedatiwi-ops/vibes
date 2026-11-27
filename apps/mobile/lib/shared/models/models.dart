@@ -886,6 +886,7 @@ class AvailabilityData {
 class AppSettings {
   const AppSettings({
     this.supportPhone,
+    this.supportEmail,
     this.paymentInstructions = '',
     this.morningShiftStart = '08:00',
     this.morningShiftEnd = '14:00',
@@ -895,6 +896,7 @@ class AppSettings {
   });
 
   final String? supportPhone;
+  final String? supportEmail;
   final String paymentInstructions;
   final String morningShiftStart;
   final String morningShiftEnd;
@@ -904,6 +906,7 @@ class AppSettings {
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
     supportPhone: j['supportPhone'] as String?,
+    supportEmail: j['supportEmail'] as String?,
     paymentInstructions: _str(j['paymentInstructions']),
     morningShiftStart: _str(j['morningShiftStart'], '08:00'),
     morningShiftEnd: _str(j['morningShiftEnd'], '14:00'),

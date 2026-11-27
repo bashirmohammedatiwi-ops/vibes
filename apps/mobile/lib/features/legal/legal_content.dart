@@ -149,7 +149,7 @@ const _privacyAr = LegalDoc(
     LegalSection(
       'التواصل',
       paragraphs: [
-        'لأي سؤال عن خصوصيتك تواصل معنا من الدعم داخل التطبيق أو الموقع. قد نحدّث هذه السياسة، وسننشر أي تغيير هنا وفي صفحة الموقع.',
+        'لأي سؤال عن خصوصيتك تواصل معنا من الدعم داخل التطبيق أو الموقع، أو على البريد support@vibesiraq.com. قد نحدّث هذه السياسة، وسننشر أي تغيير هنا وفي صفحة الموقع.',
       ],
     ),
   ],
@@ -259,7 +259,7 @@ const _privacyEn = LegalDoc(
     LegalSection(
       'Contact',
       paragraphs: [
-        'For any privacy question contact us through support in the app or on the website. We may update this policy and will publish any change here and on the website.',
+        'For any privacy question contact us through support in the app or on the website, or email support@vibesiraq.com. We may update this policy and will publish any change here and on the website.',
       ],
     ),
   ],

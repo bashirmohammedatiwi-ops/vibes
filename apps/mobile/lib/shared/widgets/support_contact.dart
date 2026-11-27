@@ -34,8 +34,10 @@ class SupportContactStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final raw = ref.watch(appSettingsProvider).value?.supportPhone?.trim();
+    final settings = ref.watch(appSettingsProvider).value;
+    final raw = settings?.supportPhone?.trim();
     if (raw == null || raw.isEmpty) return const SizedBox.shrink();
+    final email = settings?.supportEmail?.trim() ?? '';
     final number = digits(raw);
     final p = context.world;
 
@@ -121,6 +123,14 @@ class SupportContactStrip extends ConsumerWidget {
             mode: LaunchMode.externalApplication,
           ),
         ),
+        if (email.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          action(
+            Icons.mail_outline_rounded,
+            email,
+            () => launchUrl(Uri.parse('mailto:$email')),
+          ),
+        ],
       ],
     );
 

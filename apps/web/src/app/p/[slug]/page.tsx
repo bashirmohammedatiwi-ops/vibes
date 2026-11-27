@@ -290,7 +290,7 @@ export default async function PropertyPage({ params }: Params) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <BookingPanel property={p} />
           {/* رقم الدعم دائماً — رقم صاحب المكان يظهر في صفحة الحجز بعد تأكيده */}
-          <SupportContact phone={settings?.supportPhone} className="mt-4" />
+          <SupportContact phone={settings?.supportPhone} email={settings?.supportEmail} className="mt-4" />
           <p className="mt-2 px-1 text-xs text-ink-3">رقم صاحب المكان يظهر في صفحة حجزك بعد تأكيده.</p>
         </aside>
       </div>

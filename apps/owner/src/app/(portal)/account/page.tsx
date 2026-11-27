@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, ChevronLeft, Download, FileText, Headset, LogOut, Monitor, Moon, Shield, Smartphone, Sun, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, Download, FileText, Headset, LogOut, Mail, Monitor, Moon, Phone, Shield, Smartphone, Sun, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { publicSite } from "@/lib/config";
@@ -25,6 +25,7 @@ export default function AccountPage() {
   const { pref, setPref } = useTheme();
   const overview = useApi<Overview>("/api/provider/overview");
   const sessions = useApi<Session[]>("/api/auth/sessions");
+  const settings = useApi<{ supportPhone?: string; supportEmail?: string }>("/api/settings", { staleMs: 300_000 });
   const [name, setName] = useState(user?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
@@ -203,6 +204,12 @@ export default function AccountPage() {
 
           <section className="card divide-y divide-line overflow-hidden">
             <MenuRow icon={Headset} label="مراسلة الدعم" onClick={support} />
+            {settings.data?.supportPhone && (
+              <MenuRow icon={Phone} label={`هاتف الدعم ${displayPhone(settings.data.supportPhone)}`} href={`tel:+${settings.data.supportPhone.replace(/\D/g, "")}`} />
+            )}
+            {settings.data?.supportEmail && (
+              <MenuRow icon={Mail} label={`بريد الدعم ${settings.data.supportEmail}`} href={`mailto:${settings.data.supportEmail}`} />
+            )}
             <MenuRow icon={Shield} label="سياسة الخصوصية" href={`${publicSite()}/privacy`} />
             <MenuRow icon={FileText} label="شروط الاستخدام" href={`${publicSite()}/terms`} />
           </section>

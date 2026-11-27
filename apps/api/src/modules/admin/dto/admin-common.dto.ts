@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BookingStatus, PaymentStatus, ShiftType, UserRole } from '@prisma/client';
-import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, IsArray, IsUUID, Max, Min, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsEmail, IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, Min, MinLength } from 'class-validator';
 
 export class AdminCreateBookingDto {
   @ApiProperty()
@@ -295,6 +295,11 @@ export class AdminSettingsDto {
   @IsOptional()
   @IsString()
   supportPhone?: string;
+
+  @ApiPropertyOptional({ example: 'support@vibesiraq.com' })
+  @IsOptional()
+  @IsEmail({}, { message: 'بريد الدعم غير صالح' })
+  supportEmail?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

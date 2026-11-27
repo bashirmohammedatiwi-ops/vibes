@@ -82,7 +82,11 @@ export default function Privacy() {
           لأي سؤال عن خصوصيتك تواصل معنا من{" "}
           <Link href="/messages" className="font-bold text-brass-deep underline">
             الدعم داخل الموقع أو التطبيق
-          </Link>
+          </Link>{" "}
+          أو على البريد{" "}
+          <a href="mailto:support@vibesiraq.com" className="font-bold text-brass-deep underline" dir="ltr">
+            support@vibesiraq.com
+          </a>
           . قد نحدّث هذه السياسة، وسننشر أي تغيير في هذه الصفحة.
         </p>
       </section>

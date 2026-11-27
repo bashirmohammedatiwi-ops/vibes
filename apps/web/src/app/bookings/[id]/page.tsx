@@ -238,7 +238,7 @@ function BookingDetail({ id }: { id: string }) {
       )}
 
       {/* الدعم دائماً، والمضيف — رقمه لا يظهر إلا بعد تأكيد الحجز */}
-      <SupportContact phone={settings?.supportPhone} className="mt-4" />
+      <SupportContact phone={settings?.supportPhone} email={settings?.supportEmail} className="mt-4" />
       <HostContact b={b} />
 
       {/* الإجراءات */}

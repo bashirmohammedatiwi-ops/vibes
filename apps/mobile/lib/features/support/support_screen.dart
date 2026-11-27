@@ -86,6 +86,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     final errors = ErrorGuard.recent();
     final settings = ref.watch(appSettingsProvider).value;
     final phone = _digits(settings?.supportPhone);
+    final email = settings?.supportEmail?.trim() ?? '';
     final instructions = settings?.paymentInstructions ?? '';
 
     return Scaffold(
@@ -148,6 +149,18 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                             label: 'اتصال هاتفي'.tr,
                             color: Vibes.coral,
                             onTap: () => _launch('tel:+$phone'),
+                          ),
+                        ],
+                        if (email.isNotEmpty) ...[
+                          Divider(
+                            height: 1,
+                            color: VibesTheme.hairlineOf(context),
+                          ),
+                          _ContactRow(
+                            icon: Icons.mail_outline_rounded,
+                            label: email,
+                            color: Vibes.teal,
+                            onTap: () => _launch('mailto:$email'),
                           ),
                         ],
                       ],

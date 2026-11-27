@@ -19,6 +19,7 @@ type Settings = {
   otpProvider: string;
   mediaPublicUrl: string;
   supportPhone: string;
+  supportEmail?: string;
   paymentInstructions?: string;
   morningShiftStart?: string;
   morningShiftEnd?: string;
@@ -97,6 +98,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [showTech, setShowTech] = useState(false);
   const [supportPhone, setSupportPhone] = useState("");
+  const [supportEmail, setSupportEmail] = useState("");
   const [paymentInstructions, setPaymentInstructions] = useState("");
   const [morningShiftStart, setMorningShiftStart] = useState("08:00");
   const [morningShiftEnd, setMorningShiftEnd] = useState("14:00");
@@ -121,6 +123,7 @@ export default function SettingsPage() {
       .then((data) => {
         setSettings(data);
         setSupportPhone(data.supportPhone ?? "");
+        setSupportEmail(data.supportEmail ?? "");
         setPaymentInstructions(data.paymentInstructions ?? "");
         setMorningShiftStart(data.morningShiftStart ?? "08:00");
         setMorningShiftEnd(data.morningShiftEnd ?? "14:00");
@@ -150,6 +153,8 @@ export default function SettingsPage() {
         method: "PATCH",
         body: JSON.stringify({
           supportPhone: supportPhone.trim(),
+          // فارغ = يبقى البريد الافتراضي (support@vibesiraq.com)
+          ...(supportEmail.trim() ? { supportEmail: supportEmail.trim() } : {}),
           paymentInstructions: paymentInstructions.trim(),
           morningShiftStart: morningShiftStart.trim(),
           morningShiftEnd: morningShiftEnd.trim(),
@@ -202,6 +207,18 @@ export default function SettingsPage() {
                   onChange={(e) => setSupportPhone(e.target.value)}
                   disabled={!admin}
                   required
+                />
+              </div>
+              <div>
+                <Label htmlFor="supportEmail">بريد الدعم</Label>
+                <Input
+                  id="supportEmail"
+                  type="email"
+                  dir="ltr"
+                  value={supportEmail}
+                  onChange={(e) => setSupportEmail(e.target.value)}
+                  disabled={!admin}
+                  placeholder="support@vibesiraq.com"
                 />
               </div>
               <div>

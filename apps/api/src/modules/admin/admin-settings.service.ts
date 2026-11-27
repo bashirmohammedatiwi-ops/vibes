@@ -10,6 +10,7 @@ const PUBLIC_SETTINGS_TTL_SECONDS = 60;
 
 const KEYS = {
   supportPhone: 'supportPhone',
+  supportEmail: 'supportEmail',
   paymentInstructions: 'paymentInstructions',
   morningShiftStart: 'morningShiftStart',
   morningShiftEnd: 'morningShiftEnd',
@@ -30,6 +31,7 @@ const KEYS = {
 
 export type SettingsPatch = {
   supportPhone?: string;
+  supportEmail?: string;
   paymentInstructions?: string;
   commissionPercent?: string;
   cancellationPolicy?: string;
@@ -73,6 +75,7 @@ export class AdminSettingsService {
       otpProvider: process.env.OTP_PROVIDER ?? 'development',
       mediaPublicUrl: process.env.MEDIA_PUBLIC_URL ?? 'http://localhost:3000/media',
       supportPhone: map[KEYS.supportPhone] || process.env.SUPPORT_PHONE || '9647700000000',
+      supportEmail: map[KEYS.supportEmail] || process.env.SUPPORT_EMAIL || 'support@vibesiraq.com',
       paymentInstructions: map[KEYS.paymentInstructions] || '',
       commissionPercent: map[KEYS.commissionPercent] || '0',
       cancellationPolicy: map[KEYS.cancellationPolicy] || '',
@@ -109,6 +112,7 @@ export class AdminSettingsService {
       return {
         appName: full.appName,
         supportPhone: full.supportPhone,
+        supportEmail: full.supportEmail,
         paymentInstructions: full.paymentInstructions,
         cancellationPolicy: full.cancellationPolicy,
         minBookingNoticeDays: full.minBookingNoticeDays,
@@ -130,6 +134,9 @@ export class AdminSettingsService {
   async update(user: AuthUser, patch: SettingsPatch) {
     if (patch.supportPhone !== undefined) {
       await this.upsert(KEYS.supportPhone, patch.supportPhone.trim());
+    }
+    if (patch.supportEmail !== undefined) {
+      await this.upsert(KEYS.supportEmail, patch.supportEmail.trim().toLowerCase());
     }
     if (patch.paymentInstructions !== undefined) {
       await this.upsert(KEYS.paymentInstructions, patch.paymentInstructions.trim());
