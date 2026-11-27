@@ -19,7 +19,7 @@
 | تطبيق الزبون (VIBES) | `com.vibesiq.app` | `com.vibes.vibes` | 1.0.0 (10) — ارفع رقم البناء في `pubspec.yaml` إن سبق رفع 10 |
 | تطبيق الموظفين | `com.vibesiq.staff` | `iq.vibes.staff` | 2.1.1 (25) |
 
-- Android: ارفع ملف `build/app/outputs/bundle/release/app-release.aab` (موقّع بمفتاح الرفع في `~/vibes-keys`). فعّل **Play App Signing** عند أول رفع.
+- Android: `cp ~/vibes-keys/customer.key.properties apps/mobile/android/key.properties` مرة واحدة، ثم `MAPBOX_ACCESS_TOKEN=pk.… bash scripts/build-android-release.sh` (يرفض البناء بلا مفتاح الرفع أو برمز Mapbox تجريبي) وارفع `apps/mobile/build/app/outputs/bundle/release/app-release.aab`. فعّل **Play App Signing** عند أول رفع.
 - iOS: `MAPBOX_ACCESS_TOKEN=pk.… bash scripts/build-ios-release.sh` (يرفض البناء برمز Mapbox تجريبي، ويشغّل التحليل والاختبارات) ثم ارفع `apps/mobile/build/ios/ipa/*.ipa` بـ Transporter — أو من Xcode → Product → Archive → Distribute App.
 
 ---
@@ -124,10 +124,17 @@ Data linked to you — كلها لغرض **App Functionality** فقط:
 
 ## قائمة التحقق قبل رفع iOS
 
-- [ ] رمز Mapbox الحقيقي (السكربت يرفض الرمز التجريبي) — بدونه الخريطة فارغة.
+- [ ] رمز Mapbox الحقيقي (السكربت يرفض الرمز التجريبي) — بدونه الخريطة فارغة. هو «Default public token» (يبدأ بـ `pk.`) من https://account.mapbox.com/access-tokens ، وهو نفسه `MAPBOX_ACCESS_TOKEN` في `/root/vibes/.env` على السيرفر.
+- [ ] Xcode مسجّل الدخول بحساب Apple Developer (Settings → Accounts) — شهادة Apple Distribution تُنشأ تلقائياً عند الأرشفة.
 - [ ] رقم البناء في `apps/mobile/pubspec.yaml` أكبر من آخر build في App Store Connect.
 - [ ] نشر بوابة الملّاك وفتح https://vibesiraq.com/owner بنجاح.
 - [ ] حساب تجريبي للمراجع (رقم + رمز من 6 أرقام) له حجز سابق واحد على الأقل، مكتوب في Sign-in information.
 - [ ] لقطات شاشة iPhone 6.9" و6.5" (التطبيق iPhone فقط — لا لقطات iPad).
 - [ ] App Privacy في App Store Connect مطابق للجدول أعلاه.
 - [ ] نصوص أذونات الكاميرا/الصور/الموقع/الميكروفون مترجمة للعربية والإنجليزية (`ios/Runner/*.lproj/InfoPlist.strings`).
+
+## قائمة التحقق قبل رفع Android
+
+- [ ] `apps/mobile/android/key.properties` منسوخ من `~/vibes-keys/customer.key.properties` (السكربت يرفض البناء بدونه).
+- [ ] versionCode (الرقم بعد + في `pubspec.yaml`) أكبر من آخر رفع في Play Console.
+- [ ] Data safety مطابق للجدول أعلاه، ورابط حذف الحساب https://vibesiraq.com/delete-account.
