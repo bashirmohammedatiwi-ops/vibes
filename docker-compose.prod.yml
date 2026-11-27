@@ -70,30 +70,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      owner:
-    build:
-      context: ./apps/owner
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: ${APP_URL}
-        NEXT_PUBLIC_BASE_PATH: /owner
-    container_name: vibes-owner
-    restart: always
-    environment:
-      NODE_ENV: production
-      PORT: 3003
-      NEXT_PUBLIC_API_URL: ${APP_URL}
-    depends_on:
-      api:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          memory: 384M
-    networks:
-      - vibes
-
-  livekit:
+      livekit:
         condition: service_started
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -155,6 +132,29 @@ services:
       resources:
         limits:
           memory: 512M
+    networks:
+      - vibes
+
+  owner:
+    build:
+      context: ./apps/owner
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${APP_URL}
+        NEXT_PUBLIC_BASE_PATH: /owner
+    container_name: vibes-owner
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      NEXT_PUBLIC_API_URL: ${APP_URL}
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 384M
     networks:
       - vibes
 

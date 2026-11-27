@@ -260,13 +260,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, router]);
 
-  // Providers live in the portal: keep them out of staff routes.
+  // أصحاب الأماكن انتقلوا إلى «بوابة الملّاك» المستقلة على /owner
   useEffect(() => {
     if (pathname === "/login") return;
-    if (getUserRole() === "PROVIDER" && !pathname.startsWith("/provider") && pathname !== "/profile") {
-      router.replace("/provider");
+    if (getUserRole() === "PROVIDER") {
+      window.location.replace("/owner");
     }
-  }, [pathname, router]);
+  }, [pathname]);
 
   useEffect(() => {
     setMenuOpen(false);

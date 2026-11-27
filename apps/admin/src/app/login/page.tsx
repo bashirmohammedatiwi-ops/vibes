@@ -72,10 +72,14 @@ export default function LoginPage() {
       if (!["ADMIN", "STAFF", "PROVIDER"].includes(result.user.role)) {
         throw new Error("هذا الحساب لا يملك صلاحية دخول لوحة VIBES");
       }
+      // أصحاب الأماكن يديرون أماكنهم من «بوابة الملّاك» على الموقع (/owner)
+      if (result.user.role === "PROVIDER") {
+        window.location.assign("/owner");
+        return;
+      }
       setSession(result.accessToken, result.refreshToken, result.user.role);
       const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
-      const fallback = result.user.role === "PROVIDER" ? "/provider" : "/";
-      router.replace(next && next.startsWith("/") && !next.startsWith("/login") ? next : fallback);
+      router.replace(next && next.startsWith("/") && !next.startsWith("/login") ? next : "/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "رمز غير صحيح");
       submitting.current = false;
