@@ -31,8 +31,14 @@ fi
 cd "$APP"
 VERSION="$(sed -n 's/^version: *//p' pubspec.yaml)"
 echo "→ VIBES $VERSION (الرقم بعد + يجب أن يكون أكبر من آخر build مرفوع)"
+# بناء نظيف دائماً: ذاكرة «native assets» قد تخلط نسخ المحاكي بنسخ الجهاز
+flutter clean >/dev/null
 flutter pub get
 flutter analyze --no-fatal-infos --no-fatal-warnings
 flutter test
 flutter build ipa --release --dart-define=MAPBOX_ACCESS_TOKEN="$TOKEN"
-echo "✓ جاهز: $(ls "$APP"/build/ios/ipa/*.ipa)"
+# نسخة خارج build/ حتى لا يحذفها «flutter clean» في بناء Android
+mkdir -p "$ROOT/dist"
+OUT="$ROOT/dist/vibes-ios-${VERSION/+/-build}.ipa"
+cp "$(ls "$APP"/build/ios/ipa/*.ipa | head -1)" "$OUT"
+echo "✓ جاهز: $OUT"

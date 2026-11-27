@@ -85,3 +85,6 @@ apps/mobile/lib/core/constants/mapbox_token.dart
 # Local agent/tool workspaces
 .impeccable/
 apps/mobile/.impeccable/
+
+# ملفات المتجر الناتجة من scripts/build-*-release.sh
+/dist/
