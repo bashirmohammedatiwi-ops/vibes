@@ -15,7 +15,6 @@ import '../../shared/widgets/maison_shapes.dart';
 import '../../shared/widgets/vibes_graphics.dart';
 import '../../shared/widgets/vibes_widgets.dart';
 import '../auth/auth_controller.dart';
-import '../../core/app_mode/app_mode_controller.dart';
 import '../booking/booking_providers.dart';
 
 /// ═══════════════════════════════════════════════════════════
@@ -201,7 +200,6 @@ class ProfileScreen extends ConsumerWidget {
                 ghost: true,
                 onPressed: () async {
                   await ref.read(authControllerProvider.notifier).logout();
-                  await ref.read(appModeProvider.notifier).resetAfterLogout();
                   if (context.mounted) context.go('/home');
                 },
               ),
@@ -226,16 +224,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 26),
-            _OwnerWhisper(
-              isOwner: auth.isProvider,
-              onTap: () {
-                if (auth.isProvider) {
-                  switchToProviderPortal(context, ref);
-                } else {
-                  context.push('/owner');
-                }
-              },
-            ),
+            const _OwnerWhisper(),
           ],
         ),
       ),
@@ -272,7 +261,6 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
       }
       return;
     }
-    await ref.read(appModeProvider.notifier).resetAfterLogout();
     if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,
@@ -380,19 +368,7 @@ class _GuestProfile extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 36),
-            _OwnerWhisper(
-              isOwner: false,
-              onTap: () async {
-                final ok = await context.push<bool>('/login?next=/owner');
-                if (ok != true || !context.mounted) return;
-                final auth = ref.read(authControllerProvider);
-                if (auth.isProvider) {
-                  switchToProviderPortal(context, ref);
-                } else {
-                  context.push('/owner');
-                }
-              },
-            ),
+            const _OwnerWhisper(),
           ],
         ),
       ),
@@ -401,17 +377,18 @@ class _GuestProfile extends ConsumerWidget {
 }
 
 /// سطر هادئ في ذيل الملف — لأصحاب الأماكن، بلا صف في قائمة الضيف
+/// إدارة الأماكن صارت على موقع «بوابة الملّاك» — رابط هادئ يفتحه في المتصفح.
 class _OwnerWhisper extends StatelessWidget {
-  const _OwnerWhisper({required this.isOwner, required this.onTap});
-
-  final bool isOwner;
-  final VoidCallback onTap;
+  const _OwnerWhisper();
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () => launchUrl(
+          Uri.parse('${ApiConstants.server}/owner'),
+          mode: LaunchMode.externalApplication,
+        ),
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -423,17 +400,13 @@ class _OwnerWhisper extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    isOwner
-                        ? Icons.space_dashboard_outlined
-                        : Icons.home_work_outlined,
+                    Icons.home_work_outlined,
                     size: 14,
                     color: VibesTheme.textTertiaryOf(context),
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    isOwner
-                        ? 'الانتقال إلى بوابة المالك'.tr
-                        : 'مالك مزرعة أو قاعة؟'.tr,
+                    'مالك مزرعة أو قاعة؟ بوابة الملّاك'.tr,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: VibesTheme.textTertiaryOf(context),
                       fontWeight: FontWeight.w700,

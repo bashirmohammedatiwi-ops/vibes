@@ -10,8 +10,6 @@ import '../../core/i18n/i18n.dart';
 import '../../features/compare/compare_feature.dart';
 import '../../core/theme/world_theme.dart';
 import 'maison_shapes.dart';
-import 'experience_mode_switcher.dart';
-import '../../core/app_mode/app_mode_controller.dart';
 import '../../features/concierge/nadeem_config.dart';
 
 /// ═══════════════════════════════════════════════════════════
@@ -58,10 +56,6 @@ class _AppShellState extends State<AppShell> {
     } else {
       widget.shell.goBranch(branch, initialLocation: branch == current);
     }
-    final container = ProviderScope.containerOf(context);
-    container
-        .read(appModeProvider.notifier)
-        .rememberGuestPath(_routeOf(branch));
   }
 
   @override
@@ -102,7 +96,6 @@ class _AppShellState extends State<AppShell> {
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const ExperienceModeSwitcherBar(inProviderPortal: false),
                     const CompareBar(),
                     _GlassDock(current: current, onSelect: _go),
                   ],

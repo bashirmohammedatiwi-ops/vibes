@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/app_mode/app_mode_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/utils/data_warmup.dart';
 import '../../features/home/home_sections.dart';
@@ -108,11 +107,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final state = ref.read(authControllerProvider);
     if (!state.loggedIn) {
       context.go(onboarded ? '/home' : '/onboarding');
-    } else if (state.isProvider) {
-      await ref.read(appModeProvider.notifier).ensureLoaded();
-      if (!mounted) return;
-      final mode = ref.read(appModeProvider);
-      context.go(mode == AppExperienceMode.guest ? '/home' : '/provider');
     } else {
       context.go('/home');
     }

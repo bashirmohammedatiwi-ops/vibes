@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/constants/api_constants.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/i18n/i18n.dart';
@@ -47,22 +50,37 @@ class NotificationsScreen extends ConsumerWidget {
   void _open(BuildContext context, AppNotification item) {
     final raw = item.linkUrl;
     if (raw == null || raw.isEmpty) return;
+    // روابط بوابة الملّاك القديمة — الإدارة صارت على موقع الويب
+    if (_isOwnerPortalLink(raw)) {
+      launchUrl(
+        Uri.parse('${ApiConstants.server}/owner'),
+        mode: LaunchMode.externalApplication,
+      );
+      return;
+    }
     final link = _normalizeLink(raw);
     if (link.isEmpty) return;
     context.push(link);
   }
 
+  static bool _isOwnerPortalLink(String link) =>
+      link == '/provider' ||
+      link == '/owner' ||
+      link.startsWith('/owner/') ||
+      const [
+        '/provider/bookings',
+        '/provider/calendar',
+        '/provider/properties',
+        '/provider/earnings',
+        '/provider/requests',
+        '/provider/account',
+      ].any(link.startsWith);
+
   String _normalizeLink(String link) {
     if (link.startsWith('/bookings/')) {
       return link.replaceFirst('/bookings/', '/booking/');
     }
-    if (link.startsWith('/provider/') &&
-        !link.startsWith('/provider/bookings') &&
-        !link.startsWith('/provider/calendar') &&
-        !link.startsWith('/provider/properties') &&
-        !link.startsWith('/provider/earnings') &&
-        !link.startsWith('/provider/requests') &&
-        link != '/provider') {
+    if (link.startsWith('/provider/')) {
       return link.replaceFirst('/provider/', '/providers/');
     }
     if (RegExp(r'^/offers/').hasMatch(link)) return '/offers';
@@ -76,7 +94,6 @@ class NotificationsScreen extends ConsumerWidget {
         link.startsWith('/experiences') ||
         link.startsWith('/invoices') ||
         link.startsWith('/providers') ||
-        link.startsWith('/provider') ||
         link.startsWith('/collections') ||
         link.startsWith('/explore')) {
       return link;
@@ -159,7 +176,8 @@ class NotificationsScreen extends ConsumerWidget {
                         icon: Icons.notifications_none_rounded,
                         title: 'لا إشعارات بعد'.tr,
                         subtitle:
-                            'ستصلك هنا تحديثات حجوزاتك ورسائلك والعروض الجديدة'.tr,
+                            'ستصلك هنا تحديثات حجوزاتك ورسائلك والعروض الجديدة'
+                                .tr,
                       ),
                     );
                   }

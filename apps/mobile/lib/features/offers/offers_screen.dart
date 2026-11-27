@@ -9,9 +9,7 @@ import '../../shared/data/marketplace_providers.dart';
 import '../../shared/widgets/maison_chrome.dart';
 import '../../shared/widgets/maison_shapes.dart';
 import '../../shared/widgets/vibes_widgets.dart';
-import '../auth/auth_controller.dart';
 import '../booking/booking_providers.dart';
-import '../provider/provider_data.dart';
 
 class OffersScreen extends ConsumerWidget {
   const OffersScreen({super.key, this.highlightId});
@@ -21,7 +19,6 @@ class OffersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offers = ref.watch(offersProvider);
-    final isProvider = ref.watch(authControllerProvider).isProvider;
     return Scaffold(
       body: MaisonWash(
         child: Column(
@@ -30,13 +27,6 @@ class OffersScreen extends ConsumerWidget {
               title: 'العروض الخاصة'.tr,
               kicker: 'مختارات الموسم'.tr,
               onBack: () => context.pop(),
-              trailing: isProvider
-                  ? IconButton(
-                      tooltip: 'عرض جديد'.tr,
-                      onPressed: () => _createOffer(context, ref),
-                      icon: const Icon(Icons.add_rounded),
-                    )
-                  : null,
             ),
             Expanded(
               child: offers.when(
@@ -56,20 +46,8 @@ class OffersScreen extends ConsumerWidget {
                   if (list.isEmpty) {
                     return EmptyCanvas(
                       icon: Icons.local_offer_outlined,
-                      title: isProvider
-                          ? 'لا عروض مرسلة'.tr
-                          : 'لا عروض حالياً'.tr,
-                      subtitle: isProvider
-                          ? 'أرسل سعراً خاصاً لعميل وتاريخ محدد'.tr
-                          : 'عندما يرسل المالك سعراً خاصاً سيظهر هنا'.tr,
-                      action: isProvider
-                          ? VibesButton(
-                              label: 'إنشاء عرض'.tr,
-                              small: true,
-                              expanded: false,
-                              onPressed: () => _createOffer(context, ref),
-                            )
-                          : null,
+                      title: 'لا عروض حالياً'.tr,
+                      subtitle: 'عندما يرسل المالك سعراً خاصاً سيظهر هنا'.tr,
                     );
                   }
                   final rows = [...list];
@@ -141,7 +119,7 @@ class OffersScreen extends ConsumerWidget {
                                 const SizedBox(height: 6),
                                 Text(o.message),
                               ],
-                              if (!isProvider && pending) ...[
+                              if (pending) ...[
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
@@ -224,16 +202,6 @@ class OffersScreen extends ConsumerWidget {
                                       context.push('/booking/${o.bookingId}'),
                                 ),
                               ],
-                              if (isProvider)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    pending ? 'بانتظار رد العميل'.tr : o.status,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelSmall,
-                                  ),
-                                ),
                             ],
                           ),
                         ),
@@ -249,188 +217,6 @@ class OffersScreen extends ConsumerWidget {
     );
   }
 }
-
-Future<void> _createOffer(BuildContext context, WidgetRef ref) async {
-  final properties =
-      ref.read(providerPropertiesProvider).valueOrNull ?? const [];
-  if (properties.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('أضف مكاناً أولاً ثم أرسل عرضاً'.tr)),
-    );
-    return;
-  }
-
-  final phone = TextEditingController();
-  final amount = TextEditingController();
-  final message = TextEditingController();
-  String propertyId = properties.first.id;
-  DateTime start = DateTime.now().add(const Duration(days: 7));
-  DateTime end = start.add(const Duration(days: 1));
-
-  final created = await showModalBottomSheet<bool>(
-    useRootNavigator: true,
-    context: context,
-    isScrollControlled: true,
-    builder: (ctx) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          16,
-          20,
-          20 + MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: StatefulBuilder(
-          builder: (ctx, setLocal) {
-            return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const MaisonSheetHandle(),
-                  Text(
-                    'عرض سعر خاص'.tr,
-                    style: Theme.of(ctx).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'المكان'.tr,
-                    style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
-                      color: Vibes.inkSecondary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (final p in properties)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
-                            child: MaisonChip(
-                              label: p.name,
-                              active: propertyId == p.id,
-                              onTap: () => setLocal(() => propertyId = p.id),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  MaisonField(
-                    label: 'هاتف العميل'.tr,
-                    controller: phone,
-                    hint: '07XX XXX XXXX',
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 12),
-                  MaisonField(
-                    label: 'المبلغ د.ع'.tr,
-                    controller: amount,
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () async {
-                            final picked = await showDatePicker(
-                              context: ctx,
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              initialDate: start,
-                            );
-                            if (picked != null) setLocal(() => start = picked);
-                          },
-                          child: Text(
-                            'من {date}'.trArgs({'date': _fmt(start)}),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () async {
-                            final picked = await showDatePicker(
-                              context: ctx,
-                              firstDate: start,
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 400),
-                              ),
-                              initialDate: end,
-                            );
-                            if (picked != null) setLocal(() => end = picked);
-                          },
-                          child: Text('إلى {date}'.trArgs({'date': _fmt(end)})),
-                        ),
-                      ),
-                    ],
-                  ),
-                  MaisonField(
-                    label: 'رسالة اختيارية'.tr,
-                    controller: message,
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: 16),
-                  VibesButton(
-                    label: 'إرسال العرض'.tr,
-                    onPressed: () async {
-                      var normalized = phone.text.trim().replaceAll(' ', '');
-                      if (normalized.startsWith('07') &&
-                          normalized.length == 11) {
-                        normalized = '964${normalized.substring(1)}';
-                      }
-                      try {
-                        await ref
-                            .read(apiClientProvider)
-                            .post(
-                              '/api/offers',
-                              body: {
-                                'propertyId': propertyId,
-                                'customerPhone': normalized,
-                                'startDate': start.toUtc().toIso8601String(),
-                                'endDate': end.toUtc().toIso8601String(),
-                                'amount': num.parse(amount.text.trim()),
-                                'message': message.text.trim(),
-                              },
-                            );
-                        if (ctx.mounted) Navigator.pop(ctx, true);
-                      } catch (e) {
-                        if (ctx.mounted) {
-                          ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(content: Text(maisonError(e))),
-                          );
-                        }
-                      }
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      );
-    },
-  );
-
-  phone.dispose();
-  amount.dispose();
-  message.dispose();
-  if (created == true) {
-    ref.invalidate(offersProvider);
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('تم إرسال العرض'.tr)));
-    }
-  }
-}
-
-String _fmt(DateTime d) =>
-    '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
 
 const _enMonths = [
   'Jan',

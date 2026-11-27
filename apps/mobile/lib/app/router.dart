@@ -14,7 +14,6 @@ import '../features/booking/booking_detail_screen.dart';
 import '../features/booking/booking_invoice_screen.dart';
 import '../features/booking/bookings_screen.dart';
 import '../features/discovery/reels_screen.dart';
-import '../features/provider/provider_ui.dart' show OwnerTheme;
 import '../features/home/home_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/property/property_detail_screen.dart';
@@ -34,16 +33,10 @@ import '../features/booking/invoices_screen.dart';
 import '../features/map/map_screen.dart';
 import '../features/compare/compare_feature.dart';
 import '../features/loyalty/loyalty_screen.dart';
-import '../features/provider/provider_shell.dart';
-import '../features/provider/provider_booking_detail_screen.dart';
-import '../features/provider/provider_account_screen.dart';
-import '../features/provider/provider_requests_screen.dart';
-import '../features/provider/provider_profile_screen.dart';
-import '../features/provider/owner_gate_screen.dart';
+import '../features/social/provider_profile_screen.dart';
 import '../features/concierge/nadeem_screen.dart';
 import '../shared/widgets/app_shell.dart';
 import '../shared/widgets/property_world_theme.dart';
-import '../core/app_mode/app_mode_controller.dart';
 
 /// التصفح الحر. الدخول يُطلب عند إتمام الحجز أو من الملف، أو للمسارات الخاصة.
 bool _guestPath(String location) {
@@ -110,7 +103,6 @@ CustomTransitionPage<T> _fadeSlide<T>({
 final appRouterProvider = Provider<GoRouter>((ref) {
   // متابعة حالة المصادقة لإعادة التوجيه تلقائياً
   ref.listen<AuthState>(authControllerProvider, (_, __) {});
-  ref.listen<AppExperienceMode>(appModeProvider, (_, __) {});
 
   return GoRouter(
     initialLocation: '/',
@@ -131,58 +123,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       if (location == '/login' || location == '/onboarding') {
-        if (!auth.isProvider) return '/home';
-        return providerBrowsingAsGuestFromRef(ref) ? '/home' : '/provider';
+        return '/home';
       }
 
-      final browsingAsGuest =
-          auth.isProvider && providerBrowsingAsGuestFromRef(ref);
-
-      // المزوّد في وضع الضيف — يتصفح التطبيق العادي بحرية
-      if (browsingAsGuest) {
-        const guestShell = ['/home', '/explore', '/bookings', '/profile'];
-        if (location.startsWith('/provider')) {
-          return guestShell.contains(location) ? null : '/home';
-        }
-        if (location.startsWith('/owner')) {
-          return '/home';
-        }
-        return null;
-      }
-
-      // المزوّد في بوابة المالك — المسارات المشتركة فقط خارج /provider
-      const sharedWithProvider = [
-        '/property',
-        '/book',
-        '/booking',
-        '/profile',
-        '/chat',
-        '/conversations',
-        '/notifications',
-        '/offers',
-        '/collections',
-        '/invoices',
-        '/coupons',
-        '/following',
-        '/providers',
-        '/experiences',
-        '/nadeem',
-        '/support',
-        '/search',
-        '/map',
-        '/compare',
-        '/favorites',
-      ];
-      if (auth.isProvider && location.startsWith('/owner')) {
-        return '/provider';
-      }
-      if (auth.isProvider &&
-          !location.startsWith('/provider') &&
-          !sharedWithProvider.any(location.startsWith)) {
-        return '/provider';
-      }
-      if (!auth.isProvider && location.startsWith('/provider')) {
-        return '/owner';
+      // بوابة الملّاك انتقلت إلى موقع الويب — أي رابط قديم يعود للرئيسية
+      if (location == '/owner' ||
+          location.startsWith('/provider/') ||
+          location == '/provider') {
+        return '/home';
       }
       return null;
     },
@@ -405,103 +353,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             _fadeSlide(state: state, child: const CompareScreen()),
       ),
-      GoRoute(
-        path: '/owner',
-        pageBuilder: (context, state) => _fadeSlide(
-          state: state,
-          child: const OwnerTheme(child: OwnerGateScreen()),
-        ),
-      ),
-
-      // نافذة المزوّد
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => ProviderShell(shell: shell),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/provider',
-                builder: (context, state) => const ProviderHomeScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/provider/bookings',
-                builder: (context, state) => const ProviderBookingsScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/provider/calendar',
-                builder: (context, state) => const ProviderCalendarScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/provider/properties',
-                builder: (context, state) => const ProviderPropertiesScreen(),
-              ),
-            ],
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/provider/account',
-        pageBuilder: (context, state) => _fadeSlide(
-          state: state,
-          child: const OwnerTheme(child: ProviderAccountScreen()),
-        ),
-      ),
-      GoRoute(
-        path: '/provider/bookings/:id',
-        pageBuilder: (context, state) => _fadeSlide(
-          state: state,
-          child: OwnerTheme(
-            child: ProviderBookingDetailScreen(
-              bookingId: state.pathParameters['id']!,
-            ),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/provider/earnings',
-        builder: (context, state) =>
-            const OwnerTheme(child: ProviderEarningsScreen()),
-      ),
-      GoRoute(
-        path: '/provider/requests',
-        pageBuilder: (context, state) => _fadeSlide(
-          state: state,
-          child: const OwnerTheme(child: ProviderRequestsScreen()),
-        ),
-      ),
-      GoRoute(path: '/provider/properties/new', redirect: (_, __) => '/owner'),
-      GoRoute(
-        path: '/provider/properties/:id/pricing',
-        builder: (context, state) => OwnerTheme(
-          child: ProviderPricingScreen(propertyId: state.pathParameters['id']!),
-        ),
-      ),
-      GoRoute(
-        path: '/provider/properties/:id/media',
-        builder: (context, state) => OwnerTheme(
-          child: ProviderMediaScreen(propertyId: state.pathParameters['id']!),
-        ),
-      ),
-      GoRoute(
-        path: '/provider/properties/:id/availability',
-        builder: (context, state) => OwnerTheme(
-          child: ProviderAvailabilityScreen(
-            propertyId: state.pathParameters['id']!,
-          ),
-        ),
-      ),
     ],
   );
 });
@@ -519,11 +370,7 @@ class _RouteNotFound extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.explore_off_outlined,
-                  size: 56,
-                  color: Vibes.teal,
-                ),
+                Icon(Icons.explore_off_outlined, size: 56, color: Vibes.teal),
                 const SizedBox(height: 16),
                 Text(
                   'الصفحة غير متاحة'.tr,

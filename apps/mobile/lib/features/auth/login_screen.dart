@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../profile/profile_screen.dart' show openLegal;
-import '../../core/app_mode/app_mode_controller.dart';
 import '../../core/theme/world_theme.dart';
 import '../../shared/widgets/maison_chrome.dart';
 import '../../shared/widgets/maison_shapes.dart';
@@ -190,7 +189,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _finish() async {
-    final auth = ref.read(authControllerProvider);
     final next = GoRouterState.of(context).uri.queryParameters['next'];
     if (context.canPop()) {
       context.pop(true);
@@ -198,12 +196,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     if (next != null && next.startsWith('/') && !next.startsWith('//')) {
       context.go(next);
-      return;
-    }
-    if (auth.isProvider) {
-      await ref.read(appModeProvider.notifier).onProviderLogin();
-      if (!mounted) return;
-      context.go('/provider');
       return;
     }
     context.go('/home');

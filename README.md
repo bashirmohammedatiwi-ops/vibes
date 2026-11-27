@@ -7,9 +7,11 @@
 ```
 vibes/
 ├── apps/
-│   ├── mobile/     # Flutter (iOS / Android)
+│   ├── mobile/     # Flutter (iOS / Android) — تطبيق الزبائن
 │   ├── api/        # NestJS + Prisma
-│   └── admin/      # Next.js admin panel
+│   ├── admin/      # Next.js admin panel
+│   ├── web/        # Next.js موقع الزبائن
+│   └── owner/      # Next.js بوابة الملّاك (أصحاب الأماكن) — /owner
 ├── docker/
 │   ├── nginx/
 │   └── postgres/init.sql
@@ -95,7 +97,7 @@ PostGIS اختياري محلياً (البحث الجغرافي يستخدم إ
 
 ## تطبيق Flutter — VIBES Élégance
 
-تطبيق واحد للزبون والمزوّد بلغة تصميم راقية (حبر + بورسلان + ذهبي شامبانيا واحداً فقط):
+تطبيق الزبائن بلغة تصميم راقية (حبر + بورسلان + ذهبي شامبانيا واحداً فقط). إدارة الأماكن لم تعد داخل التطبيق — انتقلت إلى موقع «بوابة الملّاك» (`apps/owner`)، والتطبيق يحتفظ برابط هادئ إليها في الملف الشخصي:
 
 ```bash
 cd apps/mobile
@@ -113,11 +115,33 @@ flutter run
 - مفضلة بالحساب (`/api/favorites`) بقلب نابض متزامن
 - حجز بـ **quote حي وكوبون فوري** (`/api/bookings/quote-coupon`) + إثبات دفع بالكاميرا + خط زمني للحالة
 
-### نافذة المزوّد (دور PROVIDER بعد الـ OTP)
-لوحة KPIs بذهبي داكن · حجوزاته بتأكيد/إلغاء وتواصل بالضيف · تقويم شهري بعلامات وحظر أيام · ممتلكاته (الأسعار/الوسائط/التوفر) · أرباح برسم أعمدة شهري — كلها عبر `/api/provider/*` المحصور بملكيته.
-
 ### البنية
 Riverpod + go_router (StatefulShellRoute بتبويبات محفوظة وحارس أدوار) + Dio (401 → تحديث تلقائي) + موديلات مكتوبة كاملة + مكتبة ويدجت Élégance (VibesButton/GlassCard/StatusPill/DayPriceStrip…). الوضع الداكن افتراضي مع مبدّل.
+
+## بوابة الملّاك — `apps/owner`
+
+موقع مستقل لأصحاب المزارع والقاعات يعمل كتطبيق على الهاتف والحاسوب (PWA قابل للتثبيت، وضع ليلي، RTL كامل). يُقدَّم في الإنتاج على `https://vibesiraq.com/owner` (nginx ← حاوية `owner:3003`، `basePath=/owner`).
+
+```bash
+cd apps/owner
+npm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:3000" > .env.local   # عنوان الـ API المحلي
+npm run dev    # http://localhost:3003
+```
+
+الدخول برقم الهاتف والرمز السري نفسه المستخدم في التطبيق (`/api/auth/pin`). حساب ليس مالكاً يرى صفحة «اربط مكانك» التي ترسل طلب ربط للدعم.
+
+| الشاشة | ما فيها |
+|--------|---------|
+| لوحتي | أرباح الشهر واتجاهها، أمور تنتظر قرارك، برنامج اليوم، الغد، القادمون، الإشغال 30 يوماً |
+| الحجوزات | بحث وفلاتر (الحالة/المصدر/الفترة/المكان)، تأكيد ورفض، إلغاء الخارجي، تصدير CSV، تفاصيل الحجز والتواصل (اتصال/واتساب/رسالة) |
+| التقويم | شهر كامل بشرائط الشفتات وسعر كل يوم، إغلاق/فتح يوم أو عدة أيام لكل شفت، تسجيل حجز خارجي (يوم أو عدة أيام) |
+| أماكني | بطاقات الأماكن، قواعد الأسعار (أيام الأسبوع أو فترة/موسم بتواريخ — إضافة/تعديل/إيقاف/حذف) مع معاينة 21 يوماً، الأيام المغلقة، الصور |
+| الأرباح | 6 أو 12 شهراً برسم تفاعلي، حسب الفترة، جدول تفصيلي، مشاركة وطباعة |
+| الرسائل | محادثات الضيوف والدعم مع تحديث تلقائي وإرسال صور |
+| المزيد | العروض السعرية، طلبات الإلغاء والاسترداد، الفواتير وطباعتها، الإشعارات، الحساب (الاسم، المظهر، الأجهزة، حذف الحساب) |
+
+كل البيانات عبر `/api/provider/*` المحصور بملكية المالك، و`/api/bookings/:id/status` و`/api/offers` و`/api/booking-requests` و`/api/conversations`.
 
 ## لوحة الإدارة
 
@@ -184,6 +208,7 @@ docker compose -f docker-compose.prod.yml exec api npx prisma db seed
 |---------|-------|--------|
 | API tests + lint | `cd apps/api && npm test && npm run lint && npm run build` | نجح |
 | Admin production build | `cd apps/admin && npm run build` | نجح |
+| Owner portal build | `cd apps/owner && npx tsc --noEmit && npm run lint && NEXT_PUBLIC_BASE_PATH=/owner npm run build` | نجح |
 | Flutter analyze + test | `cd apps/mobile && flutter analyze && flutter test` | نجح |
 | Flutter iOS | `flutter build ios --no-codesign` | نجح |
 | Flutter Android APK | `flutter build apk --debug` | يحتاج شبكة Maven (قد يفشل بدون اتصال repo.maven.apache.org) |
