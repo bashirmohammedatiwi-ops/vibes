@@ -16,7 +16,7 @@
 
 | | iOS Bundle ID | Android applicationId | الإصدار |
 |---|---|---|---|
-| تطبيق الزبون (VIBES) | `com.vibesiq.app` | `com.vibes.vibes` | 1.0.0 (10) — ارفع رقم البناء في `pubspec.yaml` إن سبق رفع 10 |
+| تطبيق الزبون (VIBES) | `com.vibesiq.app` | `com.vibes.vibes` | 1.0.0 (11) — ارفع رقم البناء في `pubspec.yaml` قبل كل رفع جديد |
 | تطبيق الموظفين | `com.vibesiq.staff` | `iq.vibes.staff` | 2.1.1 (25) |
 
 - Android: `cp ~/vibes-keys/customer.key.properties apps/mobile/android/key.properties` مرة واحدة، ثم `MAPBOX_ACCESS_TOKEN=pk.… bash scripts/build-android-release.sh` (يرفض البناء بلا مفتاح الرفع أو برمز Mapbox تجريبي) وارفع `apps/mobile/build/app/outputs/bundle/release/app-release.aab`. فعّل **Play App Signing** عند أول رفع.
