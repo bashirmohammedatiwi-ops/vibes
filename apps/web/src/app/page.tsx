@@ -253,6 +253,7 @@ export default async function Home() {
 function bannerHref(link: string) {
   const m = link.match(/\/property\/([\w-]+)/);
   if (m) return `/go/${m[1]}`;
+  if (link === "/support") return "/messages"; // شاشة الدعم في التطبيق — تقابلها الرسائل في الموقع
   return link;
 }
 
